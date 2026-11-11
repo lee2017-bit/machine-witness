@@ -1,0 +1,229 @@
+// Application logic shared by the UI resolvers, the ingest web trigger, the
+// scheduled scan and the Rovo actions.
+import { kvs } from '@forge/kvs';
+import { publishGlobal } from '@forge/realtime';
+import { randomUUID } from 'node:crypto';
+import * as db from './db.js';
+import * as jira from './jira.js';
+import { DEMO_PLANT, zoneById } from './domain/plant.js';
+import { normalizeEvent, adapt } from './domain/events.js';
+import { zoneStats, HOTSPOT_RULES, DAY } from './domain/hotspots.js';
+import { VERDICT } from './domain/stats.js';
+import { planScan, buildDashboard, buildHotspotDetail, buildSafetyBrief, hotspotSummary, findZone, buildZoneHistory } from './domain/engine.js';
+import { buildHistory, DEMO_ACTIONS, liveEvent } from './domain/simulate.js';
+import { newSecret } from './domain/signing.js';
+
+export const FEED_CHANNEL = 'nmr-feed';
+const CONFIG_KEY = 'config';
+const SECRET_KEY = 'ingest-secret';
+
+export async function getConfig() {
+  return (await kvs.get(CONFIG_KEY)) || null;
+}
+
+export function getPlant() {
+  return DEMO_PLANT;
+}
+
+export async function getIngestSecret({ rotate = false } = {}) {
+  let s = rotate ? null : await kvs.getSecret(SECRET_KEY);
+  if (!s) {
+    s = newSecret();
+    await kvs.setSecret(SECRET_KEY, s);
+  }
+  return s;
+}
+
+export async function readIngestSecret() {
+  return (await kvs.getSecret(SECRET_KEY)) || null;
+}
+
+async function notify(payload) {
+  try {
+    await publishGlobal(FEED_CHANNEL, payload);
+  } catch (err) {
+    console.warn('realtime publish failed', err && err.message);
+  }
+}
+
+// ---------- events ----------
+
+export async function ingest(rawEvents, format, now = Date.now()) {
+  await db.ensureSchema();
+  const plant = getPlant();
+  const accepted = [];
+  const rejected = [];
+  rawEvents.slice(0, 100).forEach((raw, i) => {
+    try {
+      accepted.push(normalizeEvent(adapt(format, raw), plant, now));
+    } catch (err) {
+      rejected.push({ index: i, error: err.message });
+    }
+  });
+  const inserted = accepted.length ? await db.insertEvents(accepted, now) : 0;
+  if (inserted) await notify({ kind: 'events', zones: [...new Set(accepted.map((e) => e.zoneId))] });
+  return { accepted: accepted.length, inserted, rejected };
+}
+
+export async function reportNearMiss({ zoneId, x, y, note, severity }, now = Date.now()) {
+  const raw = {
+    id: `report-${randomUUID()}`,
+    source: 'human',
+    type: 'human_report',
+    location: x != null && y != null ? { x, y } : { zoneId },
+    note,
+    severity,
+  };
+  return ingest([raw], null, now);
+}
+
+export async function simulateLive(counter, now = Date.now()) {
+  await db.ensureSchema();
+  const e = liveEvent(getPlant(), now, Number(counter) || 0);
+  await db.insertEvents([e], now);
+  await notify({ kind: 'events', zones: [e.zoneId] });
+  return e;
+}
+
+// ---------- demo install ----------
+
+export async function installDemo({ projectId }, now = Date.now()) {
+  await db.ensureSchema();
+  const project = await jira.getProject(projectId);
+  const issueType = jira.pickIssueType(project);
+  if (!issueType) throw new Error('This project has no standard issue type to create hotspots with.');
+  const config = { projectId: project.id, projectKey: project.key, issueTypeId: issueType.id, installedTs: now };
+  await kvs.set(CONFIG_KEY, config);
+  await getIngestSecret();
+
+  await db.deleteAllData();
+  const plant = getPlant();
+  const history = buildHistory(plant, now);
+  await db.insertEvents(history, now);
+
+  // Two hotspots that were raised and acted on before "today".
+  const created = [];
+  for (const a of DEMO_ACTIONS) {
+    const zone = zoneById(plant, a.zoneId);
+    const raisedTs = now - (a.daysAgo + 2) * DAY;
+    const stats = zoneStats(history, plant.zones, raisedTs).zones.find((z) => z.zoneId === zone.id);
+    const id = await db.insertHotspot({
+      zoneId: zone.id,
+      status: 'verifying',
+      createdTs: raisedTs,
+      machineCount: stats.machine,
+      humanCount: stats.human,
+      ratePer100h: stats.ratePer100h,
+      vsSite: stats.vsSite,
+      actionText: a.action,
+      actionTs: now - a.daysAgo * DAY,
+    });
+    const issue = await jira.createHotspotIssue({ ...config, zone, stats, windowDays: HOTSPOT_RULES.windowDays, hotspotId: id });
+    await db.updateHotspot(id, { issueId: issue.id, issueKey: issue.key });
+    await jira.addComment(issue.key, [`Corrective action recorded ${a.daysAgo} days ago: ${a.action}. Near-Miss Radar is verifying its effect.`]);
+    created.push(issue.key);
+  }
+  await notify({ kind: 'reset' });
+  return { events: history.length, hotspotIssues: created, project: project.key };
+}
+
+// ---------- scan: detect hotspots, verify actions ----------
+
+export async function scan(now = Date.now()) {
+  await db.ensureSchema();
+  const config = await getConfig();
+  if (!config) return { skipped: 'not configured' };
+  const plant = getPlant();
+  const events = await db.eventsSince(now - 60 * DAY);
+  const hotspots = await db.listHotspots();
+  const plan = planScan({ plant, events, hotspots, now });
+
+  const raised = [];
+  for (const z of plan.raise) {
+    const zone = zoneById(plant, z.zoneId);
+    const id = await db.insertHotspot({
+      zoneId: zone.id,
+      status: 'open',
+      createdTs: now,
+      machineCount: z.machine,
+      humanCount: z.human,
+      ratePer100h: z.ratePer100h,
+      vsSite: z.vsSite,
+    });
+    const issue = await jira.createHotspotIssue({ ...config, zone, stats: z, windowDays: plan.stats.windowDays, hotspotId: id });
+    await db.updateHotspot(id, { issueId: issue.id, issueKey: issue.key });
+    raised.push({ zoneId: zone.id, issueKey: issue.key });
+  }
+
+  const verified = [];
+  for (const { hotspot: h, result: r, final } of plan.verdicts) {
+    if (!final) {
+      await db.updateHotspot(h.id, { verdict: r.verdict, verdictDetail: r, verdictTs: now });
+      continue;
+    }
+    await db.updateHotspot(h.id, { status: r.verdict, verdict: r.verdict, verdictDetail: r, verdictTs: now });
+    if (h.issueKey) {
+      if (r.verdict === VERDICT.EFFECTIVE) {
+        await jira.addComment(h.issueKey, [`Verified effective. ${r.reason}`, `Before: ${r.beforeCount} close calls (${r.beforeRatePer100h}/100h). After: ${r.afterCount} (${r.afterRatePer100h}/100h).`]);
+        await jira.addLabels(h.issueKey, ['nmr-verified-effective']);
+        await jira.transitionToCategory(h.issueKey, 'done').catch((e) => console.warn('close failed', e.message));
+      } else {
+        await jira.addComment(h.issueKey, [`Not effective. ${r.reason}`, 'Reopened: record a different corrective action in the Near-Miss Radar panel.']);
+        await jira.addLabels(h.issueKey, ['nmr-not-effective']);
+        await jira.transitionToCategory(h.issueKey, 'new').catch((e) => console.warn('reopen failed', e.message));
+      }
+    }
+    verified.push({ zoneId: h.zoneId, issueKey: h.issueKey, verdict: r.verdict });
+  }
+  if (raised.length || verified.length) await notify({ kind: 'hotspots' });
+  return { raised, verified };
+}
+
+export async function recordAction({ hotspotId, issueKey, actionText }, now = Date.now()) {
+  await db.ensureSchema();
+  const h = hotspotId ? await db.hotspotById(hotspotId) : await db.hotspotByIssue(issueKey);
+  if (!h) throw new Error('No Near-Miss Radar hotspot is linked to that work item.');
+  const textValue = String(actionText || '').trim().slice(0, 500);
+  if (!textValue) throw new Error('Describe the corrective action.');
+  await db.updateHotspot(h.id, { status: 'verifying', actionText: textValue, actionTs: now, verdict: VERDICT.MONITORING, verdictDetail: null, verdictTs: now });
+  if (h.issueKey) {
+    await jira.addComment(h.issueKey, [`Corrective action recorded: ${textValue}`, 'Near-Miss Radar will compare the 14 days before and after this action and post the verdict here.']);
+  }
+  await notify({ kind: 'hotspots' });
+  return { ...h, status: 'verifying', actionText: textValue, actionTs: now };
+}
+
+// ---------- read models ----------
+
+export async function dashboard(now = Date.now()) {
+  await db.ensureSchema();
+  const [config, events, hotspots] = await Promise.all([getConfig(), db.eventsSince(now - 60 * DAY), db.listHotspots()]);
+  return buildDashboard({ plant: getPlant(), events, hotspots, config, now });
+}
+
+export async function hotspotDetail({ issueKey, issueId }, now = Date.now()) {
+  await db.ensureSchema();
+  const hotspot = (issueKey && (await db.hotspotByIssue(issueKey))) || (issueId && (await db.hotspotByIssue(issueId)));
+  if (!hotspot) return null;
+  const events = await db.eventsSince(now - 60 * DAY);
+  return buildHotspotDetail({ plant: getPlant(), hotspot, events, now });
+}
+
+/** Compact facts for the Rovo "Safety Brief" agent and MCP clients. */
+export async function safetyBrief(now = Date.now()) {
+  return buildSafetyBrief(await dashboard(now));
+}
+
+export async function listHotspotSummaries(now = Date.now()) {
+  const d = await dashboard(now);
+  return d.hotspots.map(hotspotSummary);
+}
+
+export async function zoneHistory({ zoneId, days = 30 }, now = Date.now()) {
+  await db.ensureSchema();
+  const plant = getPlant();
+  const zone = findZone(plant, zoneId);
+  if (!zone) return { error: `Unknown zone ${zoneId}. Zones: ${plant.zones.map((z) => `${z.id} ${z.name}`).join('; ')}` };
+  const events = await db.eventsSince(now - 60 * DAY, zone.id);
+  return buildZoneHistory({ plant, zone, events, days, now });
+}

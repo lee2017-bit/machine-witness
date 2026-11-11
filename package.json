@@ -1,0 +1,20 @@
+{
+  "name": "near-miss-radar",
+  "version": "0.1.0",
+  "description": "Near-Miss Radar: turn robot and forklift near-miss signals plus worker reports into Jira hotspots, and verify whether the fix worked.",
+  "type": "module",
+  "private": true,
+  "license": "Apache-2.0",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "build:ui": "npm --prefix static/radar run build",
+    "lint": "forge lint"
+  },
+  "dependencies": {
+    "@forge/api": "^8.5.0",
+    "@forge/kvs": "^2.1.2",
+    "@forge/realtime": "^1.0.3",
+    "@forge/resolver": "^2.0.2",
+    "@forge/sql": "^4.0.10"
+  }
+}

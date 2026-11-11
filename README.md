@@ -1,0 +1,72 @@
+# Near-Miss Radar
+
+**Robots and forklifts already see the close calls nobody reports. Near-Miss Radar puts them in Jira, finds the hotspots, and proves whether the fix worked.**
+
+Atlassian Forge app for Jira · Codegeist 2026 · Apps for Specialized Industries (manufacturing and warehouse EHS)
+
+## The problem
+
+Where people, forklifts and mobile robots share aisles, most close calls are never reported. Walking away is easier than filling in a form. But the machines already notice them: an AMR's safety scanner triggers a protective stop, and a forklift proximity tag beeps. Those logs sit in vendor consoles and get overwritten. Even when a hotspot is fixed (a mirror, a painted crossing, a traffic light), nobody checks whether the close calls actually went down.
+
+## What it does
+
+1. **Collects close calls from machines and people.** A signed web trigger accepts events from AMR fleet managers, forklift proximity systems and robot bridges, using a vendor-neutral schema and two adapters. Workers report on a floor plan, anonymously, in a few taps.
+2. **Shows the floor as it really is.** A Jira project page shows a live floor plan with every close call, zones tinted by rate per 100 exposure hours, and the gap between what machines logged and what people reported ("B7: robots 15, people 1").
+3. **Raises hotspots as Jira work items.** An hourly scan flags zones with 8+ close calls at 2x the site median and creates a work item with the evidence.
+4. **Verifies the fix.** Record the corrective action on the work item. After 14 days the app compares the before and after rates with an exact Poisson rate test, then closes the work item if the fix worked or reopens it if it did not, with the numbers in a comment.
+5. **Briefs the crew.** The Rovo agent "Near-Miss Safety Brief" writes Monday's toolbox talk from the same facts. The same tools are exposed through the Atlassian MCP server, with an open `SKILL.md` for third-party agents.
+
+## Forge modules
+
+| Module | Use |
+| --- | --- |
+| `jira:projectPage` (Custom UI) | Radar, hotspots, worker report form, setup |
+| `jira:issueContext` | Evidence panel on hotspot work items (shown only when the issue property exists) |
+| `webtrigger` (static responses, HMAC-signed) | Machine event ingest |
+| `sql` (Forge SQL) | Events and hotspots |
+| `scheduledTrigger` | Hourly hotspot scan and fix verification |
+| Forge Realtime | New close calls appear on open radars immediately |
+| `rovo:agent` + 5 `action`s | Near-Miss Safety Brief agent |
+| `rovo:mcp` | The read-only tools for MCP clients |
+
+The app has no egress and no external backend, and stores no personal data.
+
+## Try it without a robot
+
+1. Install the app and open **Near-Miss Radar** in a Jira project's sidebar.
+2. **Setup → Install demo site** loads a fictional site with 45 days of data and two earlier hotspot work items.
+3. **Run hotspot scan**: B7 becomes a new work item; A1's fix is verified and closed; C2's fix is reopened.
+4. **Simulate shift** streams live close calls onto the floor plan.
+5. Open the B7 work item to see the evidence panel, then record a corrective action.
+
+## Repository
+
+```
+manifest.yml            Forge modules and permissions
+src/                    Backend: resolvers, web trigger, scan, Rovo actions
+src/domain/             Pure logic (tested): schema, stats, hotspots, engine, demo data
+static/radar/           Custom UI (React + Vite); runs standalone with ?preview
+prompts/                Rovo agent prompt
+skills/near-miss-radar/ Open SKILL.md for MCP clients
+tools/                  Signed event sender and ROS 2 TurtleBot3 bridge
+docs/EVENT_SCHEMA.md    Ingest contract
+```
+
+## Develop
+
+```
+npm install && npm --prefix static/radar install
+npm test                                   # domain tests (node:test)
+python3 -m unittest -v tools/robot_bridge/test_nmr_core.py   # run from tools/robot_bridge
+npm run build:ui                           # build Custom UI into static/radar/build
+cd static/radar && npx vite --open "/?preview"   # UI preview with in-memory data
+forge deploy && forge install              # after forge login and forge register
+```
+
+## Scope and honesty
+
+- This is observation analytics. It does not control machines, and it is not a functional safety system.
+- The demo site and its data are fictional.
+- Rates use estimated exposure hours per zone; real deployments should replace them with traffic data.
+
+License: Apache-2.0
