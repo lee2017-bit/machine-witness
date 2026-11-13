@@ -47,6 +47,29 @@ modules:
             contentType: application/json
             body: '{"status":"error"}'
 
+    - key: ops
+      function: ops-fn
+      urlFormat: v2
+      response:
+        type: static
+        outputs:
+          - key: ok
+            statusCode: 200
+            contentType: application/json
+            body: '{"status":"ok","see":"forge logs"}'
+          - key: bad-request
+            statusCode: 400
+            contentType: application/json
+            body: '{"status":"bad-request"}'
+          - key: unauthorized
+            statusCode: 401
+            contentType: application/json
+            body: '{"status":"unauthorized"}'
+          - key: error
+            statusCode: 500
+            contentType: application/json
+            body: '{"status":"error"}'
+
   scheduledTrigger:
     - key: hourly-scan
       function: scan-fn
@@ -155,6 +178,8 @@ modules:
       handler: index.handler
     - key: ingest-fn
       handler: index.ingest
+    - key: ops-fn
+      handler: index.ops
     - key: scan-fn
       handler: index.scheduledScan
       timeoutSeconds: 120

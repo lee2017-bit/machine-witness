@@ -5,7 +5,7 @@ import api, { route, webTrigger } from '@forge/api';
 // @forge/resolver is CommonJS with an __esModule default; unwrap it for both bundled and plain Node ESM.
 const Resolver = ResolverModule.default || ResolverModule;
 import * as service from './service.js';
-import { verify, header } from './domain/signing.js';
+import { verify, verifyAny, header } from './domain/signing.js';
 
 // ---------------- UI resolvers ----------------
 
@@ -83,8 +83,9 @@ export const handler = resolver.getDefinitions();
 export async function ingest(request) {
   try {
     if (request.method !== 'POST') return { outputKey: 'bad-request' };
-    const secret = await service.readIngestSecret();
-    const problem = verify(secret, request.headers, request.body);
+    // The per-site secret from the Setup tab; in development also the operator secret.
+    const secrets = [await service.readIngestSecret(), process.env.NMR_OPS_SECRET];
+    const problem = verifyAny(secrets, request.headers, request.body);
     if (problem) {
       console.warn('ingest rejected:', problem);
       return { outputKey: 'unauthorized' };
@@ -109,8 +110,52 @@ export async function ingest(request) {
 // ---------------- Scheduled scan ----------------
 
 export async function scheduledScan() {
-  const r = await service.scan();
+  const r = await service.scan(Date.now(), { scheduled: true });
   console.log('scan', JSON.stringify(r));
+}
+
+// ---------------- Operator web trigger (development only) ----------------
+// Lets the developer run the same operations as the UI buttons from a terminal, signed with
+// NMR_OPS_SECRET (an encrypted Forge variable set only in the development environment).
+// Without that variable every request is refused, so production installs are unaffected.
+// Responses are static (no egress); results are written to the app logs.
+
+const OPS = {
+  status: async () => {
+    const d = await service.dashboard();
+    return { config: d.config, events30d: d.events.length, hotspots: d.hotspots.map((h) => [h.issueKey, h.zoneId, h.status]) };
+  },
+  'install-demo': (b) => service.installDemo({ projectId: b.project }),
+  scan: () => service.scan(),
+  'record-action': (b) => service.recordAction({ issueKey: b.issueKey, actionText: b.actionText }),
+  brief: () => service.safetyBrief(),
+  hotspots: () => service.listHotspotSummaries(),
+  zone: (b) => service.zoneHistory({ zoneId: b.zone, days: b.days }),
+  check: async (b) => {
+    const d = await service.hotspotDetail({ issueKey: b.issueKey });
+    return d && { hotspot: d.hotspot, live: d.live, stats: d.stats };
+  },
+};
+
+export async function ops(request) {
+  try {
+    const secret = process.env.NMR_OPS_SECRET;
+    if (!secret) return { outputKey: 'unauthorized' };
+    const problem = verify(secret, request.headers, request.body);
+    if (problem) {
+      console.warn('ops rejected:', problem);
+      return { outputKey: 'unauthorized' };
+    }
+    const body = JSON.parse(request.body || '{}');
+    const fn = OPS[body.op];
+    if (!fn) return { outputKey: 'bad-request' };
+    const result = await fn(body);
+    console.log('ops-result', body.op, JSON.stringify(result).slice(0, 6000));
+    return { outputKey: 'ok' };
+  } catch (err) {
+    console.error('ops failed', err && err.message);
+    return { outputKey: 'error' };
+  }
 }
 
 // ---------------- Rovo actions (also exposed as MCP tools) ----------------

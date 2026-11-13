@@ -37,3 +37,15 @@ export function verify(secret, headers, body, nowSeconds = Math.floor(Date.now()
   if (expected.length !== got.length || !timingSafeEqual(expected, got)) return 'signature mismatch';
   return null;
 }
+
+/** Like verify(), but accepts a request signed with any of the configured secrets. */
+export function verifyAny(secrets, headers, body, nowSeconds = Math.floor(Date.now() / 1000)) {
+  const usable = (secrets || []).filter(Boolean);
+  if (!usable.length) return 'ingest secret not configured';
+  let problem = null;
+  for (const s of usable) {
+    problem = verify(s, headers, body, nowSeconds);
+    if (!problem) return null;
+  }
+  return problem;
+}

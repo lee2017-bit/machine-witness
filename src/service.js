@@ -92,7 +92,8 @@ export async function installDemo({ projectId }, now = Date.now()) {
   const project = await jira.getProject(projectId);
   const issueType = jira.pickIssueType(project);
   if (!issueType) throw new Error('This project has no standard issue type to create hotspots with.');
-  const config = { projectId: project.id, projectKey: project.key, issueTypeId: issueType.id, installedTs: now };
+  // Pause the hourly scan for 2 hours so the first scan after a demo install is the one people see.
+  const config = { projectId: project.id, projectKey: project.key, issueTypeId: issueType.id, installedTs: now, autoScanPausedUntil: now + 2 * 60 * 60 * 1000 };
   await kvs.set(CONFIG_KEY, config);
   await getIngestSecret();
 
@@ -129,10 +130,11 @@ export async function installDemo({ projectId }, now = Date.now()) {
 
 // ---------- scan: detect hotspots, verify actions ----------
 
-export async function scan(now = Date.now()) {
+export async function scan(now = Date.now(), { scheduled = false } = {}) {
   await db.ensureSchema();
   const config = await getConfig();
   if (!config) return { skipped: 'not configured' };
+  if (scheduled && config.autoScanPausedUntil && now < config.autoScanPausedUntil) return { skipped: 'paused after demo install' };
   const plant = getPlant();
   const events = await db.eventsSince(now - 60 * DAY);
   const hotspots = await db.listHotspots();

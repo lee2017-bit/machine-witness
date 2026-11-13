@@ -111,3 +111,14 @@ test('signing verifies, rejects tampering, skew and missing headers', async () =
   assert.equal(verify('k', {}, body, 1700000010), 'missing signature headers');
   assert.equal(verify(null, headers, body, 1700000010), 'ingest secret not configured');
 });
+
+test('verifyAny accepts any configured secret', async () => {
+  const { sign, verifyAny } = await import('../src/domain/signing.js');
+  const body = '{}';
+  const ts = '1700000000';
+  const h = { 'x-nmr-timestamp': ts, 'x-nmr-signature': sign('ops', ts, body) };
+  assert.equal(verifyAny([null, 'ops'], h, body, 1700000001), null);
+  assert.equal(verifyAny(['site', 'ops'], h, body, 1700000001), null);
+  assert.equal(verifyAny(['site'], h, body, 1700000001), 'signature mismatch');
+  assert.equal(verifyAny([null, undefined], h, body, 1700000001), 'ingest secret not configured');
+});
