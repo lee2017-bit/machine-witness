@@ -35,11 +35,13 @@ modules:
           - key: bad-request
             statusCode: 400
             contentType: application/json
-            body: '{"status":"rejected","hint":"POST nmr.event.v1 JSON; see docs/EVENT_SCHEMA.md"}'
+            body: '{"status":"rejected","hint":"POST nmr.event.v1 JSON; see
+              docs/EVENT_SCHEMA.md"}'
           - key: unauthorized
             statusCode: 401
             contentType: application/json
-            body: '{"status":"unauthorized","hint":"sign with X-NMR-Timestamp and X-NMR-Signature"}'
+            body: '{"status":"unauthorized","hint":"sign with X-NMR-Timestamp and
+              X-NMR-Signature"}'
           - key: error
             statusCode: 500
             contentType: application/json
@@ -57,7 +59,8 @@ modules:
   rovo:agent:
     - key: safety-brief-agent
       name: Near-Miss Safety Brief
-      description: Turns machine-logged close calls and worker reports into a toolbox-talk brief, and checks whether corrective actions worked.
+      description: Turns machine-logged close calls and worker reports into a
+        toolbox-talk brief, and checks whether corrective actions worked.
       icon: resource:main;radar-icon.svg
       prompt: resource:agent-prompt;safety-brief-prompt.md
       conversationStarters:
@@ -76,13 +79,17 @@ modules:
       name: Get near-miss safety brief
       function: action-brief
       actionVerb: GET
-      description: Near-miss facts for the last 30 days - riskiest zones per 100 exposure hours, machine-logged vs people-reported close calls, hotspots and fix verdicts. Call before writing any safety brief.
+      description: Near-miss facts for the last 30 days - riskiest zones per 100
+        exposure hours, machine-logged vs people-reported close calls, hotspots
+        and fix verdicts. Call before writing any safety brief.
       inputs: {}
     - key: get-zone-history
       name: Get zone near-miss history
       function: action-zone
       actionVerb: GET
-      description: Close calls in one zone (id such as B7, or part of its name) over N days, split into machine-logged and people-reported, with severity and recent worker notes.
+      description: Close calls in one zone (id such as B7, or part of its name) over N
+        days, split into machine-logged and people-reported, with severity and
+        recent worker notes.
       inputs:
         zone:
           title: Zone
@@ -98,13 +105,16 @@ modules:
       name: List near-miss hotspots
       function: action-hotspots
       actionVerb: GET
-      description: Lists every near-miss hotspot work item with its zone, status, corrective action and effectiveness verdict.
+      description: Lists every near-miss hotspot work item with its zone, status,
+        corrective action and effectiveness verdict.
       inputs: {}
     - key: check-action-effectiveness
       name: Check corrective action effectiveness
       function: action-effect
       actionVerb: GET
-      description: For one hotspot work item, compares the close-call rate 14 days before vs after its corrective action (exact rate test) and returns the verdict with numbers.
+      description: For one hotspot work item, compares the close-call rate 14 days
+        before vs after its corrective action (exact rate test) and returns the
+        verdict with numbers.
       inputs:
         workItem:
           title: Work item key
@@ -115,7 +125,9 @@ modules:
       name: Record corrective action
       function: action-record
       actionVerb: CREATE
-      description: Records a corrective action on a hotspot work item and starts its 14-day check. Only call when the user explicitly asks and states what was done.
+      description: Records a corrective action on a hotspot work item and starts its
+        14-day check. Only call when the user explicitly asks and states what
+        was done.
       inputs:
         workItem:
           title: Work item key
@@ -126,7 +138,8 @@ modules:
           title: Corrective action
           type: string
           required: true
-          description: What was physically changed, for example "Installed a convex mirror at the B7 corner"
+          description: What was physically changed, for example "Installed a convex mirror
+            at the B7 corner"
 
   rovo:mcp:
     - key: near-miss-mcp
@@ -170,6 +183,6 @@ permissions:
     - storage:app
 
 app:
-  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  id: ari:cloud:ecosystem::app/e49ff9dc-a7eb-470d-9114-aaf14692d3d1
   runtime:
     name: nodejs22.x
