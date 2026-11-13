@@ -5,6 +5,7 @@ import api, { route, webTrigger } from '@forge/api';
 // @forge/resolver is CommonJS with an __esModule default; unwrap it for both bundled and plain Node ESM.
 const Resolver = ResolverModule.default || ResolverModule;
 import * as service from './service.js';
+import * as jira from './jira.js';
 import { verify, verifyAny, header } from './domain/signing.js';
 
 // ---------------- UI resolvers ----------------
@@ -76,7 +77,51 @@ resolver.define('recordAction', async ({ payload, context }) => {
   return service.recordAction({ issueKey: issue.key, actionText: payload && payload.actionText });
 });
 
+// ----- worker reporting through the JSM customer portal -----
+
+// Called by the portal panel, possibly by anonymous users: returns only the floor plan, and only
+// when this request type is the one an admin enabled.
+resolver.define('getPortalConfig', async ({ context }) => {
+  const req = (context.extension && context.extension.request) || {};
+  return service.portalPanelConfig(req.typeId);
+});
+
+resolver.define('listPortals', async ({ context }) => {
+  await requireAdmin(context);
+  const [desks, config] = await Promise.all([jira.listServiceDesks(), service.getConfig()]);
+  return { desks, portal: (config && config.portal) || null };
+});
+
+resolver.define('enablePortal', async ({ payload, context }) => {
+  await requireAdmin(context);
+  const desks = await jira.listServiceDesks();
+  const desk = desks.find((d) => String(d.id) === String(payload.serviceDeskId));
+  if (!desk) throw new Error('Service desk not found or not visible to you.');
+  let type = desk.requestTypes.find((t) => String(t.id) === String(payload.requestTypeId));
+  if (!type && payload.create) {
+    const base = desk.requestTypes[0];
+    if (!base) throw new Error('This service desk has no request types to copy an issue type from.');
+    const created = await jira.createReportRequestType(desk.id, base.issueTypeId);
+    type = { id: created.id, name: created.name, portalId: created.portalId || base.portalId };
+  }
+  if (!type) throw new Error('Pick a request type.');
+  return service.setPortal({ serviceDeskId: desk.id, projectKey: desk.projectKey, requestTypeId: type.id, requestTypeName: type.name, portalId: type.portalId });
+});
+
 export const handler = resolver.getDefinitions();
+
+// ---------------- Trigger: issue created (portal reports) ----------------
+
+const APP_UUID = 'e49ff9dc-a7eb-470d-9114-aaf14692d3d1';
+
+export async function onIssueCreated(event) {
+  try {
+    const r = await service.handleIssueCreated(event, APP_UUID);
+    if (!r.skipped) console.log('portal-report', JSON.stringify(r));
+  } catch (err) {
+    console.error('portal report failed', err && err.message);
+  }
+}
 
 // ---------------- Ingest web trigger (static responses) ----------------
 
@@ -131,6 +176,7 @@ const OPS = {
   brief: () => service.safetyBrief(),
   hotspots: () => service.listHotspotSummaries(),
   zone: (b) => service.zoneHistory({ zoneId: b.zone, days: b.days }),
+  'set-portal': (b) => service.setPortal(b.portal),
   check: async (b) => {
     const d = await service.hotspotDetail({ issueKey: b.issueKey });
     return d && { hotspot: d.hotspot, live: d.live, stats: d.stats };

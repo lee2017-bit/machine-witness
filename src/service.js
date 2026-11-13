@@ -6,7 +6,7 @@ import { randomUUID } from 'node:crypto';
 import * as db from './db.js';
 import * as jira from './jira.js';
 import { DEMO_PLANT, zoneById } from './domain/plant.js';
-import { normalizeEvent, adapt } from './domain/events.js';
+import { normalizeEvent, adapt, portalPropertyToEvent } from './domain/events.js';
 import { zoneStats, HOTSPOT_RULES, DAY } from './domain/hotspots.js';
 import { VERDICT } from './domain/stats.js';
 import { planScan, buildDashboard, buildHotspotDetail, buildSafetyBrief, hotspotSummary, findZone, buildZoneHistory } from './domain/engine.js';
@@ -62,7 +62,7 @@ export async function ingest(rawEvents, format, now = Date.now()) {
   });
   const inserted = accepted.length ? await db.insertEvents(accepted, now) : 0;
   if (inserted) await notify({ kind: 'events', zones: [...new Set(accepted.map((e) => e.zoneId))] });
-  return { accepted: accepted.length, inserted, rejected };
+  return { accepted: accepted.length, inserted, rejected, zones: accepted.map((e) => e.zoneId) };
 }
 
 export async function reportNearMiss({ zoneId, x, y, note, severity }, now = Date.now()) {
@@ -228,4 +228,40 @@ export async function zoneHistory({ zoneId, days = 30 }, now = Date.now()) {
   if (!zone) return { error: `Unknown zone ${zoneId}. Zones: ${plant.zones.map((z) => `${z.id} ${z.name}`).join('; ')}` };
   const events = await db.eventsSince(now - 60 * DAY, zone.id);
   return buildZoneHistory({ plant, zone, events, days, now });
+}
+
+// ---------- worker reports from the JSM customer portal ----------
+
+export async function setPortal(portal) {
+  const config = (await getConfig()) || {};
+  await kvs.set(CONFIG_KEY, { ...config, portal });
+  return portal;
+}
+
+/** What the portal panel needs; safe to return to anonymous users (no site data beyond the floor plan). */
+export async function portalPanelConfig(requestTypeId) {
+  const config = await getConfig();
+  const portal = config && config.portal;
+  const enabled = Boolean(portal && String(portal.requestTypeId) === String(requestTypeId));
+  if (!enabled) return { enabled: false };
+  const plant = getPlant();
+  return { enabled: true, plant: { name: plant.name, width: plant.width, height: plant.height, zones: plant.zones.map(({ id, name, x, y, w, h }) => ({ id, name, x, y, w, h })) } };
+}
+
+/** Trigger: a portal request was created. If it carries our panel's property, put it on the map. */
+export async function handleIssueCreated(event, appUuid) {
+  const issue = event && event.issue;
+  if (!issue || event.selfGenerated) return { skipped: 'no issue' };
+  const config = await getConfig();
+  if (!config || !config.portal) return { skipped: 'portal reporting not enabled' };
+  const property = await jira.getIssueProperty(issue.id, appUuid);
+  const raw = portalPropertyToEvent(issue, property);
+  if (!raw) return { skipped: 'no near-miss location on this request' };
+  const result = await ingest([raw], null);
+  if (result.accepted) {
+    const zone = zoneById(getPlant(), result.zones[0]);
+    await jira.addComment(issue.key, [`Thank you. This near miss is now on the Near-Miss Radar floor plan${zone ? ` in ${zone.id} ${zone.name}` : ''}. Reports like this are how hotspots get fixed.`]).catch((e) => console.warn('portal comment failed', e.message));
+    await jira.addLabels(issue.key, ['nmr-worker-report']).catch((e) => console.warn('portal label failed', e.message));
+  }
+  return { issue: issue.key, ...result };
 }

@@ -85,7 +85,7 @@ export default function RadarPage({ context }) {
       {configured && tab === 'radar' ? <RadarTab data={data} freshIds={freshIds} /> : null}
       {configured && tab === 'hotspots' ? <HotspotsTab data={data} /> : null}
       {configured && tab === 'report' ? <ReportTab data={data} onDone={(n) => { setNotice(n); load(); }} /> : null}
-      {tab === 'setup' ? <SetupTab onInstalled={(n) => { setNotice(n); load(); setTab('radar'); }} /> : null}
+      {tab === 'setup' ? <SetupTab siteUrl={context && context.siteUrl} zones={data.plant.zones} onInstalled={(n) => { setNotice(n); load(); setTab('radar'); }} /> : null}
     </div>
   );
 }
@@ -373,7 +373,7 @@ function ReportTab({ data, onDone }) {
   );
 }
 
-function SetupTab({ onInstalled }) {
+function SetupTab({ onInstalled, siteUrl, zones }) {
   const [setup, setSetup] = useState(null);
   const [busy, setBusy] = useState(false);
   const [reveal, setReveal] = useState(false);
@@ -454,6 +454,95 @@ curl -X POST "${setup.ingestUrl}" -H "Content-Type: application/json" \\
           <p className="muted">Install the demo site first; the ingest URL and secret appear here.</p>
         )}
       </section>
+      {setup.config ? <PortalSetup siteUrl={siteUrl} zones={zones} /> : null}
     </div>
+  );
+}
+
+// Workers without a Jira licence report through a Jira Service Management portal request type.
+function PortalSetup({ siteUrl, zones }) {
+  const [state, setState] = useState(null);
+  const [desk, setDesk] = useState('');
+  const [type, setType] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState(null);
+
+  const load = useCallback(
+    () =>
+      call('listPortals')
+        .then((r) => {
+          setState(r);
+          if (r.portal) {
+            setDesk(String(r.portal.serviceDeskId));
+            setType(String(r.portal.requestTypeId));
+          } else if (r.desks[0]) setDesk(String(r.desks[0].id));
+        })
+        .catch((e) => setErr(e.message)),
+    [],
+  );
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  if (err && !state) return <section className="card"><h2>Worker reports (JSM portal)</h2><p className="muted">Jira Service Management is not available here ({err}). The in-app report tab still works.</p></section>;
+  if (!state) return <section className="card"><h2>Worker reports (JSM portal)</h2><p className="muted">Loading service desks…</p></section>;
+
+  const current = state.desks.find((d) => String(d.id) === desk);
+  async function enable(create) {
+    setBusy(true);
+    setErr(null);
+    try {
+      await call('enablePortal', { serviceDeskId: desk, requestTypeId: create ? null : type, create });
+      await load();
+    } catch (e) {
+      setErr(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  const p = state.portal;
+  const formUrl = p && siteUrl ? `${siteUrl}/servicedesk/customer/portal/${p.portalId}/create/${p.requestTypeId}` : null;
+
+  return (
+    <section className="card">
+      <h2>Worker reports (JSM portal)</h2>
+      <p>Shop-floor staff without a Jira licence report near misses on your service portal. Anonymous reporting works if the portal allows it. Each report lands on the floor plan.</p>
+      {!state.desks.length ? <p className="muted">No Jira Service Management projects found on this site.</p> : (
+        <>
+          <label className="field">
+            <span className="label">Service project</span>
+            <select className="wide" value={desk} onChange={(e) => { setDesk(e.target.value); setType(''); }}>
+              {state.desks.map((d) => <option key={d.id} value={d.id}>{d.projectName} ({d.projectKey})</option>)}
+            </select>
+          </label>
+          <label className="field">
+            <span className="label">Request type that shows the floor plan</span>
+            <select className="wide" value={type} onChange={(e) => setType(e.target.value)}>
+              <option value="">Choose…</option>
+              {(current ? current.requestTypes : []).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+            </select>
+          </label>
+          {err ? <Banner tone="danger">{err}</Banner> : null}
+          <div className="row">
+            <Button appearance="primary" disabled={busy || !type} onClick={() => enable(false)}>Use this request type</Button>
+            <Button disabled={busy || !desk} onClick={() => enable(true)}>Create “Report a near miss”</Button>
+          </div>
+        </>
+      )}
+      {p ? (
+        <div className="field" style={{ marginTop: 12 }}>
+          <span className="label">Enabled: {p.requestTypeName} in {p.projectKey}</span>
+          {formUrl ? <code className="copy">{formUrl}</code> : null}
+          {formUrl ? (
+            <>
+              <span className="label" style={{ marginTop: 8 }}>Zone poster links (print as QR codes at each zone)</span>
+              <div className="poster-list">
+                {zones.map((z) => <a key={z.id} href={`${formUrl}?zone=${z.id}`} target="_blank" rel="noreferrer">{z.id} {z.name}</a>)}
+              </div>
+            </>
+          ) : null}
+        </div>
+      ) : null}
+    </section>
   );
 }

@@ -212,3 +212,14 @@ details summary { cursor: pointer; color: var(--c-link); margin: 4px 0 8px; }
   .header .actions { justify-content: flex-start; }
   .hotspot-list { grid-template-columns: 1fr; }
 }
+
+/* JSM portal panel */
+.portal { display: grid; gap: 8px; padding: 2px 0 8px; }
+.portal .floorplan { border-radius: 6px; }
+.portal-zone { font-weight: 600; }
+.seg { display: flex; gap: 6px; flex-wrap: wrap; }
+.seg button { font: inherit; border: 1px solid var(--ds-border-input, #8590a2); background: var(--c-surface); color: var(--c-text); border-radius: 16px; padding: 4px 12px; cursor: pointer; }
+.seg button.on { background: var(--c-selected); border-color: var(--c-link); color: var(--c-link); font-weight: 600; }
+select.wide { max-width: 420px; }
+.poster-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; margin-top: 6px; }
+.poster-list a { font-size: 12px; color: var(--c-link); }

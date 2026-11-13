@@ -23,9 +23,9 @@ export async function call(name, payload) {
 export async function getContext() {
   if (!inForge) {
     const mode = new URLSearchParams(window.location.search).get('preview');
-    return mode === 'panel'
-      ? { moduleKey: 'nmr-hotspot-context', extension: { issue: { key: 'SAFE-3' } } }
-      : { moduleKey: 'nmr-radar-page', extension: { project: { id: '10000', key: 'SAFE' } } };
+    if (mode === 'panel') return { moduleKey: 'nmr-hotspot-context', extension: { issue: { key: 'SAFE-3' } } };
+    if (mode === 'portal') return { moduleKey: 'nmr-portal-report', extension: { request: { typeId: '99' }, location: window.location.href } };
+    return { moduleKey: 'nmr-radar-page', siteUrl: 'https://example.atlassian.net', extension: { project: { id: '10000', key: 'SAFE' } } };
   }
   const { view } = await bridge();
   try {
@@ -44,6 +44,15 @@ export async function subscribeFeed(onMessage) {
   const { realtime } = await bridge();
   const sub = await realtime.subscribeGlobal('nmr-feed', (payload) => onMessage(typeof payload === 'string' ? JSON.parse(payload) : payload));
   return () => sub.unsubscribe();
+}
+
+export async function submitPortalForm(data) {
+  if (!inForge) {
+    window.__portalForm = data;
+    return;
+  }
+  const { view } = await bridge();
+  return view.submit(data);
 }
 
 export async function openIssue(key) {
@@ -151,6 +160,23 @@ const preview = {
     state.events.push(e);
     emit({ kind: 'events', zones: [zone.id] });
     return { accepted: 1, inserted: 1, rejected: [] };
+  },
+  getPortalConfig() {
+    const { id, name, width, height, zones } = DEMO_PLANT;
+    return { enabled: true, plant: { id, name, width, height, zones } };
+  },
+  listPortals() {
+    return {
+      portal: state.portal || null,
+      desks: [
+        { id: '3', projectKey: 'FAC', projectName: 'Facilities', requestTypes: [{ id: '31', name: 'Report a hazard', issueTypeId: '10010', portalId: '3' }] },
+        { id: '4', projectKey: 'HR', projectName: 'Human Resources', requestTypes: [{ id: '41', name: 'Ask a question', issueTypeId: '10011', portalId: '4' }] },
+      ],
+    };
+  },
+  enablePortal({ serviceDeskId, requestTypeId, create }) {
+    state.portal = { serviceDeskId, projectKey: 'FAC', requestTypeId: create ? '99' : requestTypeId, requestTypeName: create ? 'Report a near miss' : 'Report a hazard', portalId: '3' };
+    return state.portal;
   },
   getHotspotForIssue() {
     if (!state.config) previewInstall();

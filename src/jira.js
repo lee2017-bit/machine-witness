@@ -3,6 +3,18 @@ import api, { route } from '@forge/api';
 
 const PROPERTY_KEY = 'near-miss-radar';
 
+async function jiraAsUser(path, init = {}) {
+  const res = await api.asUser().requestJira(path, {
+    ...init,
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...(init.headers || {}) },
+  });
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`Jira ${res.status}: ${text.slice(0, 300)}`);
+  }
+  return res.status === 204 ? null : res.json();
+}
+
 async function jira(path, init = {}) {
   const res = await api.asApp().requestJira(path, {
     ...init,
@@ -85,4 +97,41 @@ export async function transitionToCategory(issueKey, categoryKey) {
   if (!t) return false;
   await jira(route`/rest/api/3/issue/${issueKey}/transitions`, { method: 'POST', body: JSON.stringify({ transition: { id: t.id } }) });
   return true;
+}
+
+export async function getIssueProperty(issueIdOrKey, key) {
+  const res = await api.asApp().requestJira(route`/rest/api/3/issue/${issueIdOrKey}/properties/${key}`, { headers: { Accept: 'application/json' } });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Jira ${res.status} reading issue property`);
+  const data = await res.json();
+  return data.value;
+}
+
+/** Service desks and their request types the current admin can see. */
+export async function listServiceDesks() {
+  const desks = await jiraAsUser(route`/rest/servicedeskapi/servicedesk?limit=50`);
+  const out = [];
+  for (const d of desks.values || []) {
+    const types = await jiraAsUser(route`/rest/servicedeskapi/servicedesk/${d.id}/requesttype?limit=100`);
+    out.push({
+      id: d.id,
+      projectKey: d.projectKey,
+      projectName: d.projectName,
+      requestTypes: (types.values || []).map((t) => ({ id: t.id, name: t.name, issueTypeId: t.issueTypeId, portalId: t.portalId })),
+    });
+  }
+  return out;
+}
+
+export async function createReportRequestType(serviceDeskId, issueTypeId) {
+  return jiraAsUser(route`/rest/servicedeskapi/servicedesk/${serviceDeskId}/requesttype`, {
+    method: 'POST',
+    headers: { 'X-ExperimentalApi': 'opt-in' },
+    body: JSON.stringify({
+      issueTypeId: String(issueTypeId),
+      name: 'Report a near miss',
+      description: 'Tell us about a close call between people, forklifts or robots. Anonymous is fine.',
+      helpText: 'Tap where it happened on the floor plan. Do not include names. For an injury or immediate danger, follow the site emergency procedure.',
+    }),
+  });
 }

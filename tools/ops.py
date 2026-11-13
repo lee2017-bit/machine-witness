@@ -26,17 +26,18 @@ from nmr_core import sign  # noqa: E402
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("op", choices=["status", "install-demo", "scan", "record-action", "brief", "hotspots", "zone", "check"])
+    ap.add_argument("op", choices=["status", "install-demo", "scan", "record-action", "brief", "hotspots", "zone", "check", "set-portal"])
     ap.add_argument("--project")
     ap.add_argument("--issue")
     ap.add_argument("--text")
     ap.add_argument("--zone")
     ap.add_argument("--days", type=int)
+    ap.add_argument("--portal", help="JSON for set-portal: serviceDeskId, projectKey, requestTypeId, requestTypeName, portalId")
     a = ap.parse_args()
     url, secret = os.environ.get("NMR_OPS_URL"), os.environ.get("NMR_OPS_SECRET")
     if not url or not secret:
         sys.exit("Set NMR_OPS_URL and NMR_OPS_SECRET.")
-    payload = {"op": a.op, "project": a.project, "issueKey": a.issue, "actionText": a.text, "zone": a.zone, "days": a.days}
+    payload = {"op": a.op, "project": a.project, "issueKey": a.issue, "actionText": a.text, "zone": a.zone, "days": a.days, "portal": json.loads(a.portal) if a.portal else None}
     body = json.dumps({k: v for k, v in payload.items() if v is not None}, separators=(",", ":"))
     ts = str(int(time.time()))
     req = urllib.request.Request(

@@ -21,6 +21,24 @@ modules:
           entity: issue
           propertyKey: near-miss-radar
 
+  jiraServiceManagement:portalRequestCreatePropertyPanel:
+    - key: nmr-portal-report
+      resource: main
+      resolver:
+        function: resolver
+      unlicensedAccess:
+        - anonymous
+        - customer
+        - unlicensed
+
+  trigger:
+    - key: nmr-issue-created
+      function: issue-created-fn
+      events:
+        - avi:jira:created:issue
+      filter:
+        ignoreSelf: true
+
   webtrigger:
     - key: ingest
       function: ingest-fn
@@ -180,6 +198,8 @@ modules:
       handler: index.ingest
     - key: ops-fn
       handler: index.ops
+    - key: issue-created-fn
+      handler: index.onIssueCreated
     - key: scan-fn
       handler: index.scheduledScan
       timeoutSeconds: 120
@@ -206,6 +226,9 @@ permissions:
     - write:jira-work
     - read:jira-user
     - storage:app
+    - read:servicedesk-request
+    - read:requesttype:jira-service-management
+    - write:requesttype:jira-service-management
 
 app:
   id: ari:cloud:ecosystem::app/e49ff9dc-a7eb-470d-9114-aaf14692d3d1

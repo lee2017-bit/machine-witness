@@ -132,3 +132,25 @@ export function adapt(format, payload) {
   if (format === 'proximity-tag') return fromProximityTag(payload);
   throw new EventError(`unknown format ${format}`);
 }
+
+/**
+ * The JSM portal panel saves its form as an issue property. Accept either
+ * {fields:[{key,value}]} or a plain {key:value} object and return a raw human event.
+ */
+export function portalPropertyToEvent(issue, property) {
+  if (!property || typeof property !== 'object') return null;
+  const values = {};
+  if (Array.isArray(property.fields)) for (const f of property.fields) values[f.key] = f.value;
+  else Object.assign(values, property);
+  if (!values.zoneId && (values.x == null || values.y == null)) return null;
+  const summary = issue && issue.fields && issue.fields.summary;
+  return {
+    schema: SCHEMA,
+    id: `jsm-${issue.id}`,
+    source: 'human',
+    type: 'human_report',
+    location: values.x != null && values.y != null ? { x: values.x, y: values.y } : { zoneId: values.zoneId },
+    severity: values.severity,
+    note: [summary, values.note].filter(Boolean).join(' - ') || null,
+  };
+}

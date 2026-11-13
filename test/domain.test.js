@@ -122,3 +122,19 @@ test('verifyAny accepts any configured secret', async () => {
   assert.equal(verifyAny(['site'], h, body, 1700000001), 'signature mismatch');
   assert.equal(verifyAny([null, undefined], h, body, 1700000001), 'ingest secret not configured');
 });
+
+test('portal property becomes a human event in both stored shapes', async () => {
+  const { portalPropertyToEvent } = await import('../src/domain/events.js');
+  const issue = { id: '10500', key: 'FAC-9', fields: { summary: 'Forklift too fast at the corner' } };
+  const a = portalPropertyToEvent(issue, { fields: [{ key: 'x', value: 33.5 }, { key: 'y', value: 15.5 }, { key: 'zoneId', value: 'B7' }, { key: 'severity', value: 3 }] });
+  const e = normalizeEvent(a, DEMO_PLANT, NOW);
+  assert.equal(e.id, 'jsm-10500');
+  assert.equal(e.zoneId, 'B7');
+  assert.equal(e.source, 'human');
+  assert.equal(e.severity, 3);
+  assert.equal(e.note, 'Forklift too fast at the corner');
+  const b = portalPropertyToEvent(issue, { zoneId: 'C2', severity: 2 });
+  assert.equal(normalizeEvent(b, DEMO_PLANT, NOW).zoneId, 'C2');
+  assert.equal(portalPropertyToEvent(issue, null), null);
+  assert.equal(portalPropertyToEvent(issue, { fields: [] }), null);
+});
