@@ -115,9 +115,9 @@ code, pre { font-family: var(--ds-font-family-code, ui-monospace, SFMono-Regular
 .fp-zone.tone-warm rect { fill: var(--c-warning-bg); }
 .fp-zone.tone-hot rect { fill: var(--c-danger-bg); stroke: var(--c-danger-bold); stroke-dasharray: none; stroke-width: 0.1; }
 .fp-zone .fp-hot-ring { fill: none !important; stroke: var(--c-danger-bold) !important; stroke-width: 0.25 !important; stroke-dasharray: none !important; animation: ring 2.4s ease-in-out infinite; }
-.fp-zone.dim { opacity: 0.35; }
+.fp-zone.dim, .fp-label.dim { opacity: 0.35; }
 .fp-zone.focus rect { stroke: var(--c-link); stroke-width: 0.16; stroke-dasharray: none; }
-.fp-label { font-size: 1.05px; fill: var(--c-subtle); pointer-events: none; }
+.fp-label { font-size: 1.05px; fill: var(--c-subtle); pointer-events: none; paint-order: stroke; stroke: var(--c-surface); stroke-width: 0.25px; stroke-linejoin: round; }
 .fp-id { font-weight: 700; fill: var(--c-text); }
 .fp-rack { fill: var(--ds-background-neutral-bold, #758195); opacity: 0.22; pointer-events: none; }
 .fp-ev circle, .fp-ev rect { stroke: var(--c-surface); stroke-width: 0.08; }
@@ -223,3 +223,21 @@ details summary { cursor: pointer; color: var(--c-link); margin: 4px 0 8px; }
 select.wide { max-width: 420px; }
 .poster-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; margin-top: 6px; }
 .poster-list a { font-size: 12px; color: var(--c-link); }
+
+/* Loading skeleton */
+.sk { background: linear-gradient(90deg, var(--c-sunken) 0%, var(--c-neutral) 50%, var(--c-sunken) 100%); background-size: 200% 100%; border-radius: var(--radius); animation: sk 1.4s ease-in-out infinite; }
+.sk-title { height: 32px; width: 260px; margin: 4px 0 16px; }
+.sk-kpi { height: 92px; }
+.sk-plan { height: 420px; }
+.sk-side { height: 420px; }
+@keyframes sk { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
+
+/* How it works */
+.how { position: relative; background: var(--c-info-bg); border-radius: var(--radius); padding: 12px 40px 12px 14px; margin: 0 0 12px; }
+.how ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; counter-reset: how; }
+.how li { counter-increment: how; display: grid; gap: 2px; }
+.how li b::before { content: counter(how) '. '; color: var(--c-info); }
+.how li span { color: var(--c-subtle); font-size: 13px; line-height: 18px; }
+.how .banner-close { position: absolute; top: 8px; right: 8px; }
+@media (max-width: 900px) { .how ol { grid-template-columns: 1fr; } }

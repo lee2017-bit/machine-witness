@@ -12,6 +12,19 @@ import { verify, verifyAny, header } from './domain/signing.js';
 
 const resolver = new Resolver();
 
+// The project page and issue panel are licensed-only surfaces; refuse anything else.
+function requireLicensed(context) {
+  const t = context && context.accountType;
+  if (t && t !== 'licensed') throw new Error('Not available.');
+}
+
+function define(name, fn) {
+  resolver.define(name, async (req) => {
+    requireLicensed(req.context);
+    return fn(req);
+  });
+}
+
 async function canAdminProject(projectId) {
   if (!projectId) return false;
   const res = await api
@@ -34,9 +47,12 @@ async function requireAdmin(context) {
   return projectId;
 }
 
-resolver.define('getDashboard', async () => service.dashboard());
+define('getDashboard', async ({ context }) => {
+  const [d, isAdmin] = await Promise.all([service.dashboard(), canAdminProject(projectIdFrom(context))]);
+  return { ...d, viewer: { isAdmin } };
+});
 
-resolver.define('getSetup', async ({ context }) => {
+define('getSetup', async ({ context }) => {
   const projectId = projectIdFrom(context);
   const isAdmin = await canAdminProject(projectId);
   const config = await service.getConfig();
@@ -46,53 +62,49 @@ resolver.define('getSetup', async ({ context }) => {
   return { isAdmin, config, ingestUrl: url, ingestSecret: secret };
 });
 
-resolver.define('installDemo', async ({ context }) => {
+define('installDemo', async ({ context }) => {
   const projectId = await requireAdmin(context);
   return service.installDemo({ projectId });
 });
 
-resolver.define('rotateSecret', async ({ context }) => {
+define('rotateSecret', async ({ context }) => {
   await requireAdmin(context);
   await service.getIngestSecret({ rotate: true });
   return { ok: true };
 });
 
-resolver.define('runScan', async () => service.scan());
+define('runScan', async ({ context }) => {
+  await requireAdmin(context);
+  return service.scan();
+});
 
-resolver.define('simulateLive', async ({ payload, context }) => {
+define('simulateLive', async ({ payload, context }) => {
   await requireAdmin(context);
   return service.simulateLive(payload && payload.counter);
 });
 
-resolver.define('reportNearMiss', async ({ payload }) => service.reportNearMiss(payload || {}));
+define('reportNearMiss', async ({ payload }) => service.reportNearMiss(payload || {}));
 
-resolver.define('getHotspotForIssue', async ({ context }) => {
+define('getHotspotForIssue', async ({ context }) => {
   const issue = (context.extension && context.extension.issue) || {};
   return service.hotspotDetail({ issueKey: issue.key, issueId: issue.id });
 });
 
-resolver.define('recordAction', async ({ payload, context }) => {
+define('recordAction', async ({ payload, context }) => {
   const issue = (context.extension && context.extension.issue) || {};
   // Only the work item the panel is rendered on; never a key from the payload.
   return service.recordAction({ issueKey: issue.key, actionText: payload && payload.actionText });
 });
 
-// ----- worker reporting through the JSM customer portal -----
+// ----- worker reporting through the JSM customer portal (admin side) -----
 
-// Called by the portal panel, possibly by anonymous users: returns only the floor plan, and only
-// when this request type is the one an admin enabled.
-resolver.define('getPortalConfig', async ({ context }) => {
-  const req = (context.extension && context.extension.request) || {};
-  return service.portalPanelConfig(req.typeId);
-});
-
-resolver.define('listPortals', async ({ context }) => {
+define('listPortals', async ({ context }) => {
   await requireAdmin(context);
   const [desks, config] = await Promise.all([jira.listServiceDesks(), service.getConfig()]);
   return { desks, portal: (config && config.portal) || null };
 });
 
-resolver.define('enablePortal', async ({ payload, context }) => {
+define('enablePortal', async ({ payload, context }) => {
   await requireAdmin(context);
   const desks = await jira.listServiceDesks();
   const desk = desks.find((d) => String(d.id) === String(payload.serviceDeskId));
@@ -110,8 +122,22 @@ resolver.define('enablePortal', async ({ payload, context }) => {
 
 export const handler = resolver.getDefinitions();
 
+// ---------------- Portal resolver (anonymous-capable) ----------------
+// The portal panel allows anonymous, customer and unlicensed users, so it gets its own resolver
+// function that exposes exactly one read: the floor plan, and only for the enabled request type.
+// None of the site's events, hotspots or settings are reachable from it.
+
+const portalResolver = new Resolver();
+portalResolver.define('getPortalConfig', async ({ context }) => {
+  const req = (context.extension && context.extension.request) || {};
+  return service.portalPanelConfig(req.typeId);
+});
+export const portalHandler = portalResolver.getDefinitions();
+
 // ---------------- Trigger: issue created (portal reports) ----------------
 
+// The portal panel's view.submit() data is stored under an issue property named after the app id's
+// UUID. It is the same in every environment of this app; update it if the app is re-registered.
 const APP_UUID = 'e49ff9dc-a7eb-470d-9114-aaf14692d3d1';
 
 export async function onIssueCreated(event) {

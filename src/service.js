@@ -254,6 +254,9 @@ export async function handleIssueCreated(event, appUuid) {
   if (!issue || event.selfGenerated) return { skipped: 'no issue' };
   const config = await getConfig();
   if (!config || !config.portal) return { skipped: 'portal reporting not enabled' };
+  // Cheap filter first: only requests in the enabled service project can carry our panel's data.
+  const projectKey = issue.fields && issue.fields.project && issue.fields.project.key;
+  if (projectKey && config.portal.projectKey && projectKey !== config.portal.projectKey) return { skipped: 'other project' };
   const property = await jira.getIssueProperty(issue.id, appUuid);
   const raw = portalPropertyToEvent(issue, property);
   if (!raw) return { skipped: 'no near-miss location on this request' };

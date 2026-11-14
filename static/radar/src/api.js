@@ -109,7 +109,7 @@ function previewInstall() {
 
 const preview = {
   getDashboard() {
-    return buildDashboard({ plant: DEMO_PLANT, events: state.events, hotspots: state.hotspots, config: state.config, now: Date.now() });
+    return { ...buildDashboard({ plant: DEMO_PLANT, events: state.events, hotspots: state.hotspots, config: state.config, now: Date.now() }), viewer: { isAdmin: true } };
   },
   getSetup() {
     return {

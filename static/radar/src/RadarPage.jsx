@@ -57,7 +57,7 @@ export default function RadarPage({ context }) {
   }, [load]);
 
   if (error && !data) return <Banner tone="danger" title="Near-Miss Radar could not load">{error}</Banner>;
-  if (!data) return <div className="loading">Loading the floor…</div>;
+  if (!data) return <Skeleton />;
 
   const configured = Boolean(data.config);
 
@@ -69,6 +69,7 @@ export default function RadarPage({ context }) {
           {notice.body}
         </Banner>
       ) : null}
+      {configured ? <HowItWorks /> : null}
       <nav className="tabs" role="tablist">
         {TABS.map(([k, label]) => (
           <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>
@@ -152,12 +153,16 @@ function Header({ data, onNotice, reload, configured }) {
       {configured ? (
         <div className="actions">
           <Button onClick={ask}>Ask Safety Brief</Button>
-          <Button onClick={() => setLive((v) => !v)} appearance={live ? 'warning' : 'default'}>
-            {live ? 'Stop shift simulation' : 'Simulate shift'}
-          </Button>
-          <Button appearance="primary" onClick={scan} disabled={busy}>
-            {busy ? 'Scanning…' : 'Run hotspot scan'}
-          </Button>
+          {data.viewer && data.viewer.isAdmin ? (
+            <>
+              <Button onClick={() => setLive((v) => !v)} appearance={live ? 'warning' : 'default'}>
+                {live ? 'Stop shift simulation' : 'Simulate shift'}
+              </Button>
+              <Button appearance="primary" onClick={scan} disabled={busy}>
+                {busy ? 'Scanning…' : 'Run hotspot scan'}
+              </Button>
+            </>
+          ) : null}
         </div>
       ) : null}
       {configured ? (
@@ -169,6 +174,49 @@ function Header({ data, onNotice, reload, configured }) {
         </div>
       ) : null}
     </header>
+  );
+}
+
+function Skeleton() {
+  return (
+    <div className="page" aria-busy="true" aria-label="Loading Near-Miss Radar">
+      <div className="sk sk-title" />
+      <div className="kpis">{[0, 1, 2, 3].map((i) => <div key={i} className="sk sk-kpi" />)}</div>
+      <div className="radar-grid" style={{ marginTop: 16 }}>
+        <div className="sk sk-plan" />
+        <div className="sk sk-side" />
+      </div>
+    </div>
+  );
+}
+
+const HOW_KEY = 'nmr-how-dismissed';
+function HowItWorks() {
+  const [hidden, setHidden] = useState(() => {
+    try {
+      return window.localStorage.getItem(HOW_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+  if (hidden) return null;
+  const close = () => {
+    setHidden(true);
+    try {
+      window.localStorage.setItem(HOW_KEY, '1');
+    } catch {
+      /* private mode */
+    }
+  };
+  return (
+    <section className="how" aria-label="How Near-Miss Radar works">
+      <ol>
+        <li><b>Collect</b><span>Robots and forklifts log close calls automatically. People report the rest in a few taps, anonymously.</span></li>
+        <li><b>Find</b><span>Zones with 8+ close calls at twice the site rate become hotspot work items, with the evidence attached.</span></li>
+        <li><b>Fix and verify</b><span>Record the fix. After 14 days an exact rate test closes the work item or reopens it.</span></li>
+      </ol>
+      <button className="banner-close" aria-label="Hide how it works" onClick={close}>×</button>
+    </section>
   );
 }
 

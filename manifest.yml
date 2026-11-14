@@ -25,7 +25,7 @@ modules:
     - key: nmr-portal-report
       resource: main
       resolver:
-        function: resolver
+        function: portal-resolver
       unlicensedAccess:
         - anonymous
         - customer
@@ -194,6 +194,8 @@ modules:
   function:
     - key: resolver
       handler: index.handler
+    - key: portal-resolver
+      handler: index.portalHandler
     - key: ingest-fn
       handler: index.ingest
     - key: ops-fn
@@ -224,7 +226,6 @@ permissions:
   scopes:
     - read:jira-work
     - write:jira-work
-    - read:jira-user
     - storage:app
     - read:servicedesk-request
     - read:requesttype:jira-service-management

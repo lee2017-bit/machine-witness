@@ -10,7 +10,7 @@ Where people, forklifts and mobile robots share aisles, most close calls are nev
 
 ## What it does
 
-1. **Collects close calls from machines and people.** A signed web trigger accepts events from AMR fleet managers, forklift proximity systems and robot bridges, using a vendor-neutral schema and two adapters. Workers report on a floor plan, anonymously, in a few taps.
+1. **Collects close calls from machines and people.** A signed web trigger accepts events from AMR fleet managers, forklift proximity systems and robot bridges, using a vendor-neutral schema and two adapters. Workers without a Jira licence report on the Jira Service Management portal: a "Report a near miss" request type shows a tap-to-locate floor plan (anonymous access supported), and zone poster links pre-fill the location.
 2. **Shows the floor as it really is.** A Jira project page shows a live floor plan with every close call, zones tinted by rate per 100 exposure hours, and the gap between what machines logged and what people reported ("B7: robots 15, people 1").
 3. **Raises hotspots as Jira work items.** An hourly scan flags zones with 8+ close calls at 2x the site median and creates a work item with the evidence.
 4. **Verifies the fix.** Record the corrective action on the work item. After 14 days the app compares the before and after rates with an exact Poisson rate test, then closes the work item if the fix worked or reopens it if it did not, with the numbers in a comment.
@@ -22,6 +22,8 @@ Where people, forklifts and mobile robots share aisles, most close calls are nev
 | --- | --- |
 | `jira:projectPage` (Custom UI) | Radar, hotspots, worker report form, setup |
 | `jira:issueContext` | Evidence panel on hotspot work items (shown only when the issue property exists) |
+| `jiraServiceManagement:portalRequestCreatePropertyPanel` | Floor-plan location picker in the customer portal, with its own minimal resolver for anonymous users |
+| `trigger` (`avi:jira:created:issue`) | Puts portal reports on the map and thanks the reporter |
 | `webtrigger` (static responses, HMAC-signed) | Machine event ingest |
 | `sql` (Forge SQL) | Events and hotspots |
 | `scheduledTrigger` | Hourly hotspot scan and fix verification |
@@ -29,7 +31,7 @@ Where people, forklifts and mobile robots share aisles, most close calls are nev
 | `rovo:agent` + 5 `action`s | Near-Miss Safety Brief agent |
 | `rovo:mcp` | The read-only tools for MCP clients |
 
-The app has no egress and no external backend, and stores no personal data.
+The app has no egress and no external backend, and stores no personal data. A development-only operator web trigger (`ops`, enabled only when the encrypted `NMR_OPS_SECRET` variable is set) lets `tools/ops.py` run the same operations as the UI buttons for automated end-to-end checks.
 
 ## Try it without a robot
 

@@ -59,12 +59,6 @@ export default function Floorplan({ plant, zoneStats, events, freshIds, highligh
         return (
           <g key={z.id} className={`fp-zone tone-${tone}${dim ? ' dim' : ''}${highlightZone === z.id ? ' focus' : ''}`}>
             <rect x={z.x + 0.15} y={z.y + 0.15} width={z.w - 0.3} height={z.h - 0.3} rx="0.4" />
-            {!compact || highlightZone === z.id ? (
-              <text x={z.x + 0.7} y={z.y + 1.7} className="fp-label">
-                <tspan className="fp-id">{z.id}</tspan>
-                {!compact ? <tspan dx="0.6">{fit(z.name, z.w - 2.6)}</tspan> : null}
-              </text>
-            ) : null}
             {tone === 'hot' && !dim ? <rect x={z.x + 0.15} y={z.y + 0.15} width={z.w - 0.3} height={z.h - 0.3} rx="0.4" className="fp-hot-ring" /> : null}
           </g>
         );
@@ -84,6 +78,15 @@ export default function Floorplan({ plant, zoneStats, events, freshIds, highligh
           </g>
         );
       })}
+      {/* Labels last so close-call dots never hide them. */}
+      {plant.zones.map((z) =>
+        !compact || highlightZone === z.id ? (
+          <text key={`l-${z.id}`} x={z.x + 0.7} y={z.y + 1.7} className={`fp-label${highlightZone && highlightZone !== z.id ? ' dim' : ''}`}>
+            <tspan className="fp-id">{z.id}</tspan>
+            {!compact ? <tspan dx="0.6">{fit(z.name, z.w - 2.6)}</tspan> : null}
+          </text>
+        ) : null,
+      )}
       {pick ? (
         <g className="fp-pick" transform={`translate(${pick.x} ${pick.y})`}>
           <circle r="1.1" />
