@@ -28,4 +28,4 @@ Data stays in your site's Forge storage until an administrator reinstalls the de
 
 ## Contact
 
-Questions or requests: open an issue at https://github.com/lee2017-bit/near-miss-radar/issues
+Questions or requests: open an issue at https://github.com/lee2017-bit/near-miss-radar-docs/issues
