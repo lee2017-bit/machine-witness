@@ -254,7 +254,7 @@ permissions:
     - delete:object:jira
 
 app:
-  id: ari:cloud:ecosystem::app/e49ff9dc-a7eb-470d-9114-aaf14692d3d1
+  id: ari:cloud:ecosystem::app/0c80765f-e81c-4673-941e-bf4e06625c19
   runtime:
     name: nodejs22.x
   rovo:
