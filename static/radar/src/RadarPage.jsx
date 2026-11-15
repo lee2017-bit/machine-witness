@@ -58,6 +58,17 @@ export default function RadarPage({ context }) {
 
   if (error && !data) return <Banner tone="danger" title="Near-Miss Radar could not load">{error}</Banner>;
   if (!data) return <Skeleton />;
+  if (data.elsewhere) {
+    return (
+      <div className="page">
+        <Empty title="Near-Miss Radar lives in another project">
+          This site's near-miss radar is set up in project {data.elsewhere.projectKey}. Open it there
+          {data.viewer && data.viewer.isAdmin ? ', or reinstall the demo site from this project to move it here.' : '.'}
+        </Empty>
+        {data.viewer && data.viewer.isAdmin ? <SetupTab siteUrl={context && context.siteUrl} zones={[]} onInstalled={() => load()} /> : null}
+      </div>
+    );
+  }
 
   const configured = Boolean(data.config);
 

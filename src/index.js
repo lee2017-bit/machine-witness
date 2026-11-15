@@ -36,6 +36,15 @@ async function canAdminProject(projectId) {
   return Boolean((p.ADMINISTER_PROJECTS && p.ADMINISTER_PROJECTS.havePermission) || (p.ADMINISTER && p.ADMINISTER.havePermission));
 }
 
+// The app writes comments as itself, so the person asking must be allowed to comment on that work item.
+async function canComment(issueKey) {
+  if (!issueKey || !/^[A-Z][A-Z0-9_]+-\d+$/.test(String(issueKey))) return false;
+  const res = await api.asUser().requestJira(route`/rest/api/3/mypermissions?issueKey=${issueKey}&permissions=ADD_COMMENTS`);
+  if (!res.ok) return false;
+  const data = await res.json();
+  return Boolean(data.permissions && data.permissions.ADD_COMMENTS && data.permissions.ADD_COMMENTS.havePermission);
+}
+
 function projectIdFrom(context) {
   const ext = (context && context.extension) || {};
   return (ext.project && ext.project.id) || null;
@@ -48,7 +57,13 @@ async function requireAdmin(context) {
 }
 
 define('getDashboard', async ({ context }) => {
-  const [d, isAdmin] = await Promise.all([service.dashboard(), canAdminProject(projectIdFrom(context))]);
+  const projectId = projectIdFrom(context);
+  const [config, isAdmin] = await Promise.all([service.getConfig(), canAdminProject(projectId)]);
+  // Near-miss data belongs to the project it was set up in; other projects only see where it lives.
+  if (config && projectId && String(config.projectId) !== String(projectId)) {
+    return { elsewhere: { projectKey: config.projectKey }, viewer: { isAdmin } };
+  }
+  const d = await service.dashboard();
   return { ...d, viewer: { isAdmin } };
 });
 
@@ -93,6 +108,7 @@ define('getHotspotForIssue', async ({ context }) => {
 define('recordAction', async ({ payload, context }) => {
   const issue = (context.extension && context.extension.issue) || {};
   // Only the work item the panel is rendered on; never a key from the payload.
+  if (!(await canComment(issue.key))) throw new Error('You need permission to comment on this work item.');
   return service.recordAction({ issueKey: issue.key, actionText: payload && payload.actionText });
 });
 
@@ -260,7 +276,7 @@ export async function actionCheckEffectiveness(payload) {
 }
 
 export async function actionRecordAction(payload) {
-  if (!(await userCanSee(payload.workItem))) return { error: `Work item ${payload.workItem} was not found or you cannot view it.` };
+  if (!(await canComment(payload.workItem))) return { error: `Work item ${payload.workItem} was not found, or you cannot comment on it.` };
   const h = await service.recordAction({ issueKey: payload.workItem, actionText: payload.action });
   return { workItem: h.issueKey, status: h.status, action: h.actionText, note: 'Verification window started (14 days).' };
 }

@@ -1,6 +1,7 @@
 // Forge SQL persistence. Every call path runs ensureSchema() first; migrationRunner
 // records applied migrations, so it is cheap after the first call in a container.
 import { sql, migrationRunner } from '@forge/sql';
+import { getAppContext } from '@forge/api';
 
 const MIGRATIONS = [
   [
@@ -49,15 +50,30 @@ const MIGRATIONS = [
 
 for (const [name, stmt] of MIGRATIONS) migrationRunner.enqueue(name, stmt);
 
-let schemaPromise = null;
+// A warm runtime can serve several installations, and each installation has its own database,
+// so remember "schema applied" per installation, never globally.
+const schemaByInstallation = new Map();
+
+function installationKey() {
+  try {
+    const ari = getAppContext().installationAri;
+    return (ari && (ari.installationId || ari.toString())) || "local";
+  } catch {
+    return 'local';
+  }
+}
+
 export function ensureSchema() {
-  if (!schemaPromise) {
-    schemaPromise = migrationRunner.run().catch((err) => {
-      schemaPromise = null; // retry on the next call
+  const key = installationKey();
+  let p = schemaByInstallation.get(key);
+  if (!p) {
+    p = migrationRunner.run().catch((err) => {
+      schemaByInstallation.delete(key); // retry on the next call
       throw err;
     });
+    schemaByInstallation.set(key, p);
   }
-  return schemaPromise;
+  return p;
 }
 
 const EVENT_COLS = 'id, ts, zone_id, x, y, source, type, severity, device_id, device_kind, min_distance_m, note, received_ts';

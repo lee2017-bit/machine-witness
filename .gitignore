@@ -5,3 +5,6 @@ static/*/build/
 *.log
 .DS_Store
 __pycache__/
+security-audit-artifacts/
+.claude/skills/forge-security-review/scripts/fsrt
+.claude/skills/forge-security-review/scripts/opengrep
