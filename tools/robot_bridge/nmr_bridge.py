@@ -17,7 +17,7 @@ import queue
 import threading
 
 import rclpy
-from geometry_msgs.msg import Twist
+from geometry_msgs.msg import Twist, TwistStamped
 from nav_msgs.msg import Odometry
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
@@ -39,13 +39,16 @@ class Bridge(Node):
         self.secret = os.environ["NMR_SECRET"]
         self.create_subscription(LaserScan, "/scan", self.on_scan, qos_profile_sensor_data)
         self.create_subscription(Odometry, "/odom", self.on_odom, 10)
-        self.create_subscription(Twist, "/cmd_vel", self.on_cmd, 10)
-        self.stop_pub = self.create_publisher(Twist, "/cmd_vel", 10) if self.enforce else None
+        # Humble TurtleBot3 uses Twist on /cmd_vel; Jazzy setups often use TwistStamped.
+        self.stamped = args.twist_stamped
+        msg_type = TwistStamped if self.stamped else Twist
+        self.create_subscription(msg_type, args.cmd_topic, self.on_cmd, 10)
+        self.stop_pub = self.create_publisher(msg_type, args.cmd_topic, 10) if self.enforce else None
         threading.Thread(target=self.sender, daemon=True).start()
         self.get_logger().info(f"Near-Miss Radar bridge running for {args.device} (enforce_stop={self.enforce})")
 
-    def on_cmd(self, msg: Twist):
-        self.linear_x = msg.linear.x
+    def on_cmd(self, msg):
+        self.linear_x = (msg.twist if self.stamped else msg).linear.x
 
     def on_odom(self, msg: Odometry):
         p = msg.pose.pose.position
@@ -55,7 +58,12 @@ class Bridge(Node):
         event = self.detector.update(list(msg.ranges), msg.angle_min, msg.angle_increment, self.linear_x, self.pose)
         if event:
             if self.stop_pub:
-                self.stop_pub.publish(Twist())
+                if self.stamped:
+                    stop = TwistStamped()
+                    stop.header.stamp = self.get_clock().now().to_msg()
+                    self.stop_pub.publish(stop)
+                else:
+                    self.stop_pub.publish(Twist())
             self.get_logger().warn(f"protective stop at {event['location']} ({event['minDistanceM']} m)")
             self.outbox.put(event)
 
@@ -80,6 +88,8 @@ def main():
     ap.add_argument("--offset", type=float, nargs=2, default=(33.0, 15.0), help="plant x y (m) of the robot's odom origin")
     ap.add_argument("--rotation", type=float, default=0.0, help="odom-to-plant rotation in degrees")
     ap.add_argument("--enforce-stop", action="store_true")
+    ap.add_argument("--cmd-topic", default="/cmd_vel", help="velocity topic to watch (and publish the stop on)")
+    ap.add_argument("--twist-stamped", action="store_true", help="velocity messages are geometry_msgs/TwistStamped (e.g. Jazzy)")
     args = ap.parse_args()
     rclpy.init()
     node = Bridge(args)
