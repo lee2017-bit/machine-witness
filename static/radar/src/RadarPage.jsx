@@ -591,6 +591,7 @@ function PortalSetup({ siteUrl, zones }) {
       {p ? (
         <div className="field" style={{ marginTop: 12 }}>
           <span className="label">Enabled: {p.requestTypeName} in {p.projectKey}</span>
+          <p className="muted small">New request types start hidden from the portal. In {p.projectKey}, open Space settings → Request types and add “{p.requestTypeName}” to a portal group, and check Customer permissions allow the people who should report.</p>
           {formUrl ? <code className="copy">{formUrl}</code> : null}
           {formUrl ? (
             <>
