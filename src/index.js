@@ -1,6 +1,6 @@
 // Forge entry points. Manifest handlers point at the exports in this file.
 import ResolverModule from '@forge/resolver';
-import api, { route, webTrigger } from '@forge/api';
+import api, { route, webTrigger, getAppContext } from '@forge/api';
 
 // @forge/resolver is CommonJS with an __esModule default; unwrap it for both bundled and plain Node ESM.
 const Resolver = ResolverModule.default || ResolverModule;
@@ -152,13 +152,17 @@ export const portalHandler = portalResolver.getDefinitions();
 
 // ---------------- Trigger: issue created (portal reports) ----------------
 
-// The portal panel's view.submit() data is stored under an issue property named after the app id's
-// UUID. It is the same in every environment of this app; update it if the app is re-registered.
-const APP_UUID = 'e49ff9dc-a7eb-470d-9114-aaf14692d3d1';
+// The portal panel's view.submit() data is stored under an issue property named after the UUID
+// part of this app's id. Read it at runtime so a copy of the app (for example a Marketplace
+// listing and a separate judge-install app) works without code changes.
+function appUuid() {
+  const id = getAppContext().appAri.appId;
+  return String(id).split('/').pop();
+}
 
 export async function onIssueCreated(event) {
   try {
-    const r = await service.handleIssueCreated(event, APP_UUID);
+    const r = await service.handleIssueCreated(event, appUuid());
     if (!r.skipped) console.log('portal-report', JSON.stringify(r));
   } catch (err) {
     console.error('portal report failed', err && err.message);
