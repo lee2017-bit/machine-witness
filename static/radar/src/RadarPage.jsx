@@ -351,7 +351,9 @@ function HotspotsTab({ data }) {
 }
 
 export function BeforeAfter({ v }) {
-  const max = Math.max(v.beforeRatePer100h, v.afterRatePer100h, 0.01);
+  // Before a week of after-action data there is no meaningful "after" rate or p-value yet.
+  const early = v.afterDays != null && v.afterDays < 7;
+  const max = Math.max(v.beforeRatePer100h, early ? 0 : v.afterRatePer100h, 0.01);
   return (
     <div className="ba" aria-label={`Before ${v.beforeRatePer100h}, after ${v.afterRatePer100h} per 100 hours`}>
       <div className="ba-row">
@@ -361,10 +363,12 @@ export function BeforeAfter({ v }) {
       </div>
       <div className="ba-row">
         <span>After</span>
-        <div className="ba-bar"><i style={{ width: `${(v.afterRatePer100h / max) * 100}%` }} className="after" /></div>
-        <span className="num">{v.afterRatePer100h}</span>
+        <div className="ba-bar"><i style={{ width: early ? '0%' : `${(v.afterRatePer100h / max) * 100}%` }} className="after" /></div>
+        <span className="num">{early ? '–' : v.afterRatePer100h}</span>
       </div>
-      <div className="muted small">close calls per 100 exposure hours · {v.pValue < 0.001 ? 'p < 0.001' : `p = ${v.pValue}`}</div>
+      <div className="muted small">
+        close calls per 100 exposure hours · {early ? `day ${v.afterDays} of ${v.windowDays || 14}, verdict from day 7` : v.pValue < 0.001 ? 'p < 0.001' : `p = ${v.pValue}`}
+      </div>
     </div>
   );
 }
