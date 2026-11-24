@@ -1,0 +1,109 @@
+"""Builds the silent rough cut and the English SRT from timeline.json and the recorded clips/cards."""
+import json, re, subprocess, sys, os
+T = json.load(open('timeline.json')); FPS = T['fps']
+FONT = '/usr/share/fonts/opentype/inter/Inter-Bold.otf'
+BG = '0xECF1F8'
+os.makedirs('seg', exist_ok=True)
+
+def run(args):
+    r = subprocess.run(['ffmpeg', '-v', 'error', '-y'] + args)
+    if r.returncode: sys.exit('ffmpeg failed: ' + ' '.join(args))
+
+ENC = ['-r', str(FPS), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '22', '-pix_fmt', 'yuv420p', '-an']
+
+def still(img, dur, out, vf='scale=1920:1080'):
+    run(['-loop', '1', '-t', str(dur), '-i', img, '-vf', vf] + ENC + [out])
+
+def center(clip, dur, out, start=0, h=1080):
+    vf = f"scale=-2:{h},pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color={BG},tpad=stop_mode=clone:stop_duration={dur}"
+    run(['-ss', str(start), '-i', clip, '-t', str(dur), '-vf', vf] + ENC + [out])
+
+def build(seg):
+    d, o = seg['dur'], f"seg/{seg['id']}.mp4"
+    n = d * FPS
+    src = seg['src']
+    if src == 'opening':
+        z = f"zoompan=z='1+1.15*min(on/{n*0.6},1)':x='(1920-560*min(on/{n*0.6},1))-iw/zoom/2':y='(1080+300*min(on/{n*0.6},1))-ih/zoom/2':d={n}:s=1920x1080:fps={FPS}"
+        txt = f"drawtext=fontfile={FONT}:text='Machines 15   ·   People 1':fontsize=72:fontcolor=white:box=1:boxcolor=0x172B4D@0.85:boxborderw=28:x=(w-tw)/2:y=h*0.12:enable='gte(t,4)'"
+        run(['-loop', '1', '-i', 'cards/radar-open.png', '-vf', f"scale=3840:2160,{z},{txt}", '-t', str(d)] + ENC + [o])
+    elif src == 'stat':
+        still('cards/stat.png', d, o)
+    elif src == 'robot':
+        fc = (f"[0:v]scale=960:1080[l];[1:v]crop=1120:750:0:290,scale=960:-2,pad=960:1080:0:(oh-ih)/2:color={BG},"
+              f"tpad=stop_mode=clone:stop_duration={d}[r];[l][r]hstack=inputs=2,trim=duration={d}")
+        run(['-loop', '1', '-t', str(d), '-i', 'cards/robot-placeholder.png', '-i', 'clips/s2-live.webm', '-filter_complex', fc] + ENC + [o])
+    elif src == 'portal':
+        center('clips/s3-portal.webm', d, o, h=1000)
+    elif src == 'scan':
+        center('clips/s4-scan.webm', 10, 'seg/s4a.mp4')
+        center('clips/s4-panel.webm', d - 10, 'seg/s4b.mp4')
+        open('seg/s4list.txt', 'w').write("file 's4a.mp4'\nfile 's4b.mp4'\n")
+        run(['-f', 'concat', '-safe', '0', '-i', 'seg/s4list.txt', '-c', 'copy', o])
+    elif src == 'verify':
+        center('clips/s5-verify.webm', d, o, start=3)
+    elif src == 'record':
+        center('clips/s6-record.webm', d, o)
+    elif src == 'rovo':
+        run(['-loop', '1', '-i', 'cards/rovo-placeholder.png', '-vf', f"scale=3840:2160,zoompan=z='1+0.06*on/{n}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d={n}:s=1920x1080:fps={FPS}", '-t', str(d)] + ENC + [o])
+    elif src == 'arch':
+        still('cards/arch.png', d, o)
+    print('built', o)
+
+def chunks(text, limit=84):
+    """Split narration into cues of at most two lines, breaking at sentences, then near commas or the middle."""
+    out = []
+    for sent in re.split(r'(?<=[.:?!])(?<!U\.S\.)\s+', text.strip()):
+        if len(sent) <= limit:
+            out.append(sent); continue
+        n = -(-len(sent) // limit)
+        words = sent.split(' ')
+        bounds, pos = [], 0
+        for i, w in enumerate(words[:-1]):
+            pos += len(w) + 1
+            bounds.append((pos, i + 1, w.endswith(',')))
+        cuts = []
+        for k in range(1, n):
+            target = len(sent) * k / n
+            best = min(bounds, key=lambda b: abs(b[0] - target) - (12 if b[2] else 0))
+            cuts.append(best[1])
+        prev = 0
+        for c in sorted(set(cuts)) + [len(words)]:
+            out.append(' '.join(words[prev:c])); prev = c
+    return out
+
+def wrap2(s, width=44):
+    if len(s) <= width: return s
+    words, best = s.split(), None
+    for i in range(1, len(words)):
+        a, b = ' '.join(words[:i]), ' '.join(words[i:])
+        score = max(len(a), len(b))
+        if best is None or score < best[0]: best = (score, a, b)
+    return best[1] + '\n' + best[2]
+
+def ts(t):
+    ms = int(round(t * 1000)); h, ms = divmod(ms, 3600000); m, ms = divmod(ms, 60000); s, ms = divmod(ms, 1000)
+    return f"{h:02}:{m:02}:{s:02},{ms:03}"
+
+def srt():
+    lines, i, t0 = [], 1, 0.0
+    for seg in T['segments']:
+        cs = chunks(seg['text']); total = sum(len(c) for c in cs)
+        lead, tail = 0.4, 0.6
+        span = seg['dur'] - lead - tail; t = t0 + lead
+        for c in cs:
+            dt = span * len(c) / total
+            lines.append(f"{i}\n{ts(t)} --> {ts(t + dt - 0.08)}\n{wrap2(c)}\n"); i += 1; t += dt
+        t0 += seg['dur']
+    open('near-miss-radar.en.srt', 'w').write('\n'.join(lines))
+    print('srt cues', i - 1, 'total', t0, 's')
+
+if __name__ == '__main__':
+    only = sys.argv[1:]
+    for seg in T['segments']:
+        if not only or seg['id'] in only: build(seg)
+    srt()
+    open('seg/list.txt', 'w').write(''.join(f"file '{s['id']}.mp4'\n" for s in T['segments']))
+    run(['-f', 'concat', '-safe', '0', '-i', 'seg/list.txt', '-c', 'copy', 'roughcut-nosubs.mp4'])
+    style = "Fontname=Inter,Fontsize=13,PrimaryColour=&H00FFFFFF,BackColour=&H99000000,BorderStyle=4,Outline=0,Shadow=0,MarginV=22"
+    run(['-i', 'roughcut-nosubs.mp4', '-vf', f"subtitles=near-miss-radar.en.srt:force_style='{style}'"] + ENC + ['roughcut-subs.mp4'])
+    print('done')

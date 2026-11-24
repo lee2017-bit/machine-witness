@@ -8,3 +8,9 @@ __pycache__/
 security-audit-artifacts/
 .claude/skills/forge-security-review/scripts/fsrt
 .claude/skills/forge-security-review/scripts/opengrep
+tools/video/clips/
+tools/video/cards/
+tools/video/seg/
+tools/video/*.mp4
+tools/video/*.html
+tools/video/*.srt
