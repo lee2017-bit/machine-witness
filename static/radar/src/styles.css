@@ -23,7 +23,7 @@
   --c-success: var(--ds-text-success, #216e4e);
   --c-info-bg: var(--ds-background-information, #e9f2ff);
   --c-info: var(--ds-text-information, #0055cc);
-  --c-discovery: var(--ds-icon-discovery, #8270db);
+  --c-person: var(--ds-icon-accent-magenta, #cd519d);
   --c-machine: var(--ds-icon-information, #1d7afc);
   --c-shadow: var(--ds-shadow-raised, 0 1px 1px #091e4240, 0 0 1px #091e424f);
   --radius: 8px;
@@ -122,7 +122,7 @@ code, pre { font-family: var(--ds-font-family-code, ui-monospace, SFMono-Regular
 .fp-rack { fill: var(--ds-background-neutral-bold, #758195); opacity: 0.22; pointer-events: none; }
 .fp-ev circle, .fp-ev rect { stroke: var(--c-surface); stroke-width: 0.08; }
 .fp-ev.machine circle { fill: var(--c-machine); }
-.fp-ev.human rect { fill: var(--c-discovery); }
+.fp-ev.human rect { fill: var(--c-person); }
 .fp-ev { opacity: 0.85; }
 .fp-ev.fresh { opacity: 1; }
 .fp-pulse { fill: none !important; stroke: var(--c-danger-bold) !important; stroke-width: 0.18 !important; animation: pulse 1.4s ease-out infinite; transform-origin: center; }
@@ -137,7 +137,7 @@ code, pre { font-family: var(--ds-font-family-code, ui-monospace, SFMono-Regular
 .legend span { display: inline-flex; align-items: center; gap: 4px; }
 .legend svg { width: 12px; height: 12px; }
 .lg-machine { fill: var(--c-machine); }
-.lg-human { fill: var(--c-discovery); }
+.lg-human { fill: var(--c-person); }
 .legend .sw { width: 12px; height: 10px; border-radius: 2px; display: inline-block; border: 1px solid var(--c-border); }
 .sw.tone-warm { background: var(--c-warning-bg); }
 .sw.tone-hot { background: var(--c-danger-bg); border-color: var(--c-danger-bold); }
@@ -157,7 +157,7 @@ table.zones td.gap { color: var(--c-danger); font-weight: 700; }
 .feed li.fresh { background: var(--c-warning-bg); }
 .feed .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 .feed .dot.machine { background: var(--c-machine); }
-.feed .dot.human { background: var(--c-discovery); transform: rotate(45deg); border-radius: 1px; }
+.feed .dot.human { background: var(--c-person); transform: rotate(45deg); border-radius: 1px; }
 .feed .note { display: block; color: var(--c-subtle); font-style: italic; }
 
 /* Hotspots */
@@ -197,7 +197,7 @@ details summary { cursor: pointer; color: var(--c-link); margin: 4px 0 8px; }
 .trend { margin: 0; }
 .trend svg { width: 100%; height: auto; display: block; margin-top: 4px; }
 .bar-machine { fill: var(--c-machine); }
-.bar-human { fill: var(--c-discovery); }
+.bar-human { fill: var(--c-person); }
 .action-mark line { stroke: var(--c-text); stroke-width: 1; stroke-dasharray: 3 2; }
 .action-mark text, .axis { font-size: 9px; fill: var(--c-subtlest); }
 .panel-verdict { background: var(--c-sunken); border-radius: 6px; padding: 10px; }
