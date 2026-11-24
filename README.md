@@ -4,6 +4,11 @@
 
 Atlassian Forge app for Jira · Codegeist 2026 · Apps for Specialized Industries (manufacturing and warehouse EHS)
 
+- Demo video: **[link after upload]**
+- Setup for judges: [docs/JUDGE_SETUP.md](docs/JUDGE_SETUP.md)
+- Public docs, privacy policy and support: https://github.com/lee2017-bit/near-miss-radar-docs
+- Sources for every number in the submission: [docs/SOURCES.md](docs/SOURCES.md)
+
 ## The problem
 
 Where people, forklifts and mobile robots share aisles, most close calls are never reported. Walking away is easier than filling in a form. But the machines already notice them: an AMR's safety scanner triggers a protective stop, and a forklift proximity tag beeps. Those logs sit in vendor consoles and get overwritten. Even when a hotspot is fixed (a mirror, a painted crossing, a traffic light), nobody checks whether the close calls actually went down.
@@ -11,7 +16,7 @@ Where people, forklifts and mobile robots share aisles, most close calls are nev
 ## What it does
 
 1. **Collects close calls from machines and people.** A signed web trigger accepts events from AMR fleet managers, forklift proximity systems and robot bridges, using a vendor-neutral schema and two adapters. Workers without a Jira licence report on the Jira Service Management portal: a "Report a near miss" request type shows a tap-to-locate floor plan (anonymous access supported), and zone poster links pre-fill the location.
-2. **Shows the floor as it really is.** A Jira project page shows a live floor plan with every close call, zones tinted by rate per 100 exposure hours, and the gap between what machines logged and what people reported ("B7: robots 15, people 1").
+2. **Shows the floor as it really is.** A Jira project page shows a live floor plan with every close call, zones tinted by rate per 100 exposure hours, and the gap between what machines logged and what people reported ("B7: machines 15, people 1").
 3. **Raises hotspots as Jira work items.** An hourly scan flags zones with 8+ close calls at 2x the site median and creates a work item with the evidence.
 4. **Verifies the fix.** Record the corrective action on the work item. After 14 days the app compares the before and after rates with an exact Poisson rate test, then closes the work item if the fix worked or reopens it if it did not, with the numbers in a comment.
 5. **Briefs the crew.** The Rovo agent "Near-Miss Safety Brief" writes Monday's toolbox talk from the same facts. The same tools are exposed through the Atlassian MCP server, with an open `SKILL.md` for third-party agents.
@@ -35,7 +40,7 @@ The app has no egress and no external backend, and stores no personal data. A de
 
 ## Try it without a robot
 
-1. Install the app and open **Near-Miss Radar** in a Jira project's sidebar.
+1. Install the app and open **Near-Miss Radar** from a Jira space's top tabs (it may be under **More**).
 2. **Setup → Install demo site** loads a fictional site with 45 days of data and two earlier hotspot work items.
 3. **Run hotspot scan**: B7 becomes a new work item; A1's fix is verified and closed; C2's fix is reopened.
 4. **Simulate shift** streams live close calls onto the floor plan.
@@ -50,8 +55,10 @@ src/domain/             Pure logic (tested): schema, stats, hotspots, engine, de
 static/radar/           Custom UI (React + Vite); runs standalone with ?preview
 prompts/                Rovo agent prompt
 skills/near-miss-radar/ Open SKILL.md for MCP clients
-tools/                  Signed event sender and ROS 2 TurtleBot3 bridge
+tools/                  Signed event sender, operator client and ROS 2 TurtleBot3 bridge
+tools/video/            Rough-cut pipeline for the demo video (preview UI + ffmpeg)
 docs/EVENT_SCHEMA.md    Ingest contract
+docs/                   Judge setup, submission draft, video script, Marketplace listing, security review
 ```
 
 ## Develop
