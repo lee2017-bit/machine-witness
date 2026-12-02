@@ -3,57 +3,62 @@
   "segments": [
     {
       "id": "s0",
-      "dur": 9,
-      "src": "stat",
-      "text": "In 2022, seventy-three U.S. workers died in forklift incidents. Before accidents like these come close calls, and most are never reported."
+      "dur": 13,
+      "src": "heinrich",
+      "text": "Safety teams have long said that under every serious injury lie hundreds of incidents where nobody was hurt. Nobody counts those. The machines on the floor already do."
     },
     {
       "id": "s1",
-      "dur": 11,
+      "dur": 10,
       "src": "opening",
       "text": "On this site, robots and forklifts flagged fifteen close calls at one blind corner last month. People reported one."
     },
     {
       "id": "s2",
-      "dur": 25,
+      "dur": 16,
       "src": "robot",
       "text": "The machines already notice. When this robot's scanner stops it for a person, Near-Miss Radar, a Forge app for Jira, receives a signed event and puts it on the floor plan in real time."
     },
     {
       "id": "s3",
-      "dur": 15,
+      "dur": 12,
       "src": "portal",
       "text": "Workers without a Jira licence report the rest from the service portal in three taps, anonymously. A QR poster at each zone pre-fills the location."
     },
     {
       "id": "s4",
-      "dur": 30,
+      "dur": 20,
       "src": "scan",
       "text": "Every hour the app compares each zone's rate per exposure hour with the site. B7 is now a Jira work item with the evidence attached: machine versus people reports, the trend, and what workers said."
     },
     {
       "id": "s5",
-      "dur": 35,
+      "dur": 26,
       "src": "verify",
       "text": "Then the part nobody does: checking the fix. Fourteen days after a corrective action, an exact rate test decides. The dock traffic lights cut close calls by about ninety percent, so that work item closed itself. The repainted crossing barely moved the rate, so it reopened and asks for a different fix."
     },
     {
       "id": "s6",
-      "dur": 15,
+      "dur": 12,
       "src": "record",
       "text": "The supervisor records the next fix, and the fourteen-day check starts."
     },
     {
       "id": "s7",
-      "dur": 25,
+      "dur": 17,
       "src": "rovo",
       "text": "On Monday, the Rovo agent writes the toolbox talk from the same numbers, and only those numbers. The same tools are available to any agent through the Atlassian MCP server."
     },
     {
       "id": "s8",
-      "dur": 15,
+      "dur": 18,
       "src": "arch",
-      "text": "Near-Miss Radar runs entirely on Atlassian Forge. It doesn't control machines. It makes sure what they see becomes work that gets done, and checked."
+      "text": "Dashboards show you a problem. Jira is where someone owns it, fixes it, and gets told when the fix didn't work. Near-Miss Radar runs entirely on Atlassian Forge, so the data never leaves your site."
     }
-  ]
+  ],
+  "voice": {
+    "model": "gpt-4o-mini-tts",
+    "voice": "ash",
+    "lead": 0.5
+  }
 }

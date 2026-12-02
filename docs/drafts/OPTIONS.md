@@ -1,6 +1,6 @@
-# Optional changes waiting for a decision
+# Optional changes (all applied on 2026-12-02)
 
-None of these is applied to the main script, the submission draft or production. Pick any combination; each is independent.
+The user approved A, B, C and D (AI narration). A and B are now in `docs/VIDEO_SCRIPT.md` and `docs/SUBMISSION_DRAFT.md`; C is merged into `main` and deployed to production for both apps. This file keeps the reasoning.
 
 ## A. Heinrich opening (video and Devpost)
 

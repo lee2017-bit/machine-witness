@@ -1,6 +1,6 @@
 # Devpost submission draft (Codegeist 2026)
 
-> Final draft, 2026-11-24. Remaining **[TODO]** items: video link, Marketplace link, "What I learned" in your own words. Every number below is listed with its source in `docs/SOURCES.md`.
+> Final draft, 2026-12-02 (options A and B applied). Remaining **[TODO]** items: video link, Marketplace link, "What I learned" in your own words. Every number below is listed with its source in `docs/SOURCES.md`.
 
 **Project name:** Near-Miss Radar
 **Tagline:** Robots and forklifts already see the close calls nobody reports. Near-Miss Radar puts them in Jira, finds the hotspots, and proves whether the fix worked.
@@ -12,6 +12,8 @@
 ## Inspiration
 
 I used to build digital twins and AGV operating logic for factories. Every site I worked with had the same blind spot: near misses between people, forklifts and mobile robots are the best early warning a safety team can get, and almost none of them are reported. Walking away is easier than filling in a form.
+
+Safety training still draws Heinrich's 1931 triangle: one serious injury, 29 minor ones, 300 incidents where nobody was hurt. The exact ratio is disputed and the original data is lost, but the shape is the point: the bottom layer is the largest and the least visible. Near-Miss Radar counts that layer, using machines that already see it.
 
 The stakes are real. In 2022, 73 U.S. workers died in incidents where a forklift was the primary source (BLS Census of Fatal Occupational Injuries), and warehouse workers are injured at twice the private-industry rate: 4.4 versus 2.2 cases per 100 full-time workers in 2025 (BLS). Even injuries go under-reported: the UK Health and Safety Executive estimates that employers report only around half of the non-fatal injuries they are legally required to report. Close calls, where nobody was hurt, fall outside injury recordkeeping altogether. OSHA encourages employers to investigate close calls as well as injuries, and to offer anonymous reporting to reduce fear of reprisal.
 
@@ -30,6 +32,8 @@ Codegeist's theme, "build with context", fit exactly: the context is already bei
 ## Who it is for
 
 Warehouses and plants that already run Jira or Jira Service Management, and the automation teams that roll out mobile robots there. Safety leads get the evidence; maintenance and facilities teams get work items in the queue they already use; floor workers report without a licence or an account.
+
+**Why Jira and not another dashboard.** Safety dashboards show you a problem; Jira is where someone owns it, fixes it, and gets told when the fix didn't work. The verdict changes the work item's status, the history is an audit trail for ISO 45001's effectiveness review, workers report for free on the Jira Service Management portal (customers need no licence), and because the app runs on Atlassian, no new vendor ever holds the data.
 
 ## How I built it
 

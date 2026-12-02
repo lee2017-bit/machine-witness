@@ -29,6 +29,16 @@ const archSvg = `<svg class="dg" viewBox="0 0 960 470" style="width:1720px">${ar
  ${ln(680, 240, 736, 220)}${ln(680, 266, 736, 296)}${ln(760, 390, 650, 288)}
 </svg>`;
 const cards = {
+  'heinrich.png': `<div style="position:absolute;inset:0;background:#0C2D5E;color:#fff;display:flex;align-items:center;gap:40px;padding:0 120px">
+     <svg viewBox="0 0 500 340" style="width:900px;flex:none"><polygon points="183.7,110.4 316.3,110.4 470,320 30,320" fill="#3D2F00" stroke="#F2BE2E" stroke-width="3"/>
+       <polygon points="237.9,36.5 262.1,36.5 316.3,110.4 183.7,110.4" fill="#5C1F1A" stroke="#FF8F73" stroke-width="2"/><polygon points="250,20 262.1,36.5 237.9,36.5" fill="#FF8F73"/>
+       <text x="250" y="102" fill="#FF8F73" font-family="Inter" font-weight="700" font-size="20" text-anchor="middle">29</text>
+       <text x="250" y="240" fill="#F2BE2E" font-family="Inter" font-weight="700" font-size="64" text-anchor="middle">300</text>
+       <text x="250" y="272" fill="#fff" font-family="Inter" font-size="18" text-anchor="middle">incidents, nobody hurt</text></svg>
+     <div style="display:flex;flex-direction:column;gap:28px">
+       <div style="font:600 34px Inter;color:#FF8F73">1 serious injury</div><div style="font:600 34px Inter;color:#FFB8A8">29 minor injuries</div>
+       <div style="font:700 44px/1.2 Inter;color:#F2BE2E">300 no-injury incidents<br><span style="font-weight:500;font-size:32px;color:#fff">that nobody counts</span></div>
+       <div style="font:400 22px/1.4 Inter;color:#9DBDF0;margin-top:24px">H. W. Heinrich, Industrial Accident Prevention (1931).<br>A rule of thumb, not a law. Areas drawn to scale.</div></div></div>`,
   'stat.png': `<div style="position:absolute;inset:0;background:#0C2D5E;color:#fff;display:flex;flex-direction:column;justify-content:center;padding:0 180px;gap:36px"><div style="font:700 88px/1.15 'Inter Display',Inter;letter-spacing:-.02em">73 U.S. workers died in<br>forklift incidents in 2022.</div><div style="font:400 30px Inter;color:#9DBDF0">U.S. Bureau of Labor Statistics, Census of Fatal Occupational Injuries</div></div>`,
   'robot-placeholder.png': `<div class="ph" style="background:#fff;width:960px"><span class="tag">PLACEHOLDER · ROBOT TAKE</span><div class="big" style="font-size:48px">TurtleBot3 at the<br>cardboard rack corner</div><div class="sub" style="font-size:26px">A person steps out, the LiDAR front arc trips, the robot stops. Film in December with the bridge running (observe-only).</div></div>`,
   'rovo-placeholder.png': `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><div style="width:1180px;background:#fff;border-radius:16px;box-shadow:0 12px 40px rgba(9,30,66,.16);padding:44px 52px;display:flex;flex-direction:column;gap:20px">
@@ -38,7 +48,7 @@ const cards = {
      <div style="font:400 24px/1.55 Inter"><b>Top risk areas.</b> C2 Canteen walkway crossing: 8.4x the site median; repainting the crossing did not lower it. B7 Rack aisle 7 blind corner: machines logged far more close calls than people reported.</div>
      <div style="font:400 24px/1.55 Inter"><b>What changed.</b> Dock-door traffic lights at A1 cut the near-miss rate by 89%.</div>
      <div style="font:italic 400 24px/1.55 Inter;border-left:4px solid #E2A400;padding-left:16px">"At the B7 blind corner, what do the sensors see that we aren't talking about?"</div></div></div>`,
-  'arch.png': `<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:#fff">${archSvg}</div>`,
+  'arch.png': `<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:#fff">${archSvg}<div style="position:absolute;right:48px;bottom:28px;font:400 20px Inter;color:#626F86">Near-Miss Radar · Forge app for Jira · Narration: AI-generated voice</div></div>`,
 };
 (async () => {
   const b = await chromium.launch();

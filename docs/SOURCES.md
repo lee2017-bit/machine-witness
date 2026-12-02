@@ -17,4 +17,4 @@ Every number in the Devpost text and the video comes from this list. Each page w
 - "101 fatalities and 94,570 injuries a year": OSHA's 1998 final rule, 1990s data.
 - NSC Injury Facts cost figures: nsc.org could not be opened from here; check in a browser before using.
 - Dividing HSE's survey count by RIDDOR reports: the two cover different severities.
-- Heinrich's 1:29:300 as a fact. It is a 1931 rule of thumb whose original data is lost; use it only as an illustration and say so (see `docs/drafts/OPTIONS.md`).
+- Heinrich's 1:29:300 as a fact. It is a 1931 rule of thumb whose original data is lost; the video and Devpost text use it only as an illustration and say so (H. W. Heinrich, *Industrial Accident Prevention*, 1931; background: https://en.wikipedia.org/wiki/Accident_triangle).

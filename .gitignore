@@ -14,3 +14,5 @@ tools/video/seg/
 tools/video/*.mp4
 tools/video/*.html
 tools/video/*.srt
+tools/video/audio/
+tools/video/*.wav

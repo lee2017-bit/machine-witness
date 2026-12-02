@@ -26,6 +26,8 @@ def build(seg):
         z = f"zoompan=z='1+1.15*min(on/{n*0.6},1)':x='(1920-560*min(on/{n*0.6},1))-iw/zoom/2':y='(1080+300*min(on/{n*0.6},1))-ih/zoom/2':d={n}:s=1920x1080:fps={FPS}"
         txt = f"drawtext=fontfile={FONT}:text='Machines 15   ·   People 1':fontsize=72:fontcolor=white:box=1:boxcolor=0x172B4D@0.85:boxborderw=28:x=(w-tw)/2:y=h*0.12:enable='gte(t,4)'"
         run(['-loop', '1', '-i', 'cards/radar-open.png', '-vf', f"scale=3840:2160,{z},{txt}", '-t', str(d)] + ENC + [o])
+    elif src == 'heinrich':
+        still('cards/heinrich.png', d, o)
     elif src == 'stat':
         still('cards/stat.png', d, o)
     elif src == 'robot':
@@ -35,8 +37,8 @@ def build(seg):
     elif src == 'portal':
         center('clips/s3-portal.webm', d, o, h=1000)
     elif src == 'scan':
-        center('clips/s4-scan.webm', 10, 'seg/s4a.mp4')
-        center('clips/s4-panel.webm', d - 10, 'seg/s4b.mp4')
+        center('clips/s4-scan.webm', 8, 'seg/s4a.mp4')
+        center('clips/s4-panel.webm', d - 8, 'seg/s4b.mp4')
         open('seg/s4list.txt', 'w').write("file 's4a.mp4'\nfile 's4b.mp4'\n")
         run(['-f', 'concat', '-safe', '0', '-i', 'seg/s4list.txt', '-c', 'copy', o])
     elif src == 'verify':
@@ -84,26 +86,51 @@ def ts(t):
     ms = int(round(t * 1000)); h, ms = divmod(ms, 3600000); m, ms = divmod(ms, 60000); s, ms = divmod(ms, 1000)
     return f"{h:02}:{m:02}:{s:02},{ms:03}"
 
+def audio_len(seg):
+    f = f"audio/{seg['id']}.wav"
+    if not os.path.exists(f): return None
+    return float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).decode())
+
 def srt():
     lines, i, t0 = [], 1, 0.0
+    lead = T.get('voice', {}).get('lead', 0.5)
     for seg in T['segments']:
         cs = chunks(seg['text']); total = sum(len(c) for c in cs)
-        lead, tail = 0.4, 0.6
-        span = seg['dur'] - lead - tail; t = t0 + lead
+        a = audio_len(seg)
+        span = a if a else seg['dur'] - 1.0
+        t = t0 + lead
         for c in cs:
             dt = span * len(c) / total
-            lines.append(f"{i}\n{ts(t)} --> {ts(t + dt - 0.08)}\n{wrap2(c)}\n"); i += 1; t += dt
+            lines.append(f"{i}\n{ts(t)} --> {ts(t + dt - 0.05)}\n{wrap2(c)}\n"); i += 1; t += dt
         t0 += seg['dur']
     open('near-miss-radar.en.srt', 'w').write('\n'.join(lines))
     print('srt cues', i - 1, 'total', t0, 's')
+
+def narration():
+    """One WAV track: each segment's narration starts `lead` seconds into its segment."""
+    lead = T.get('voice', {}).get('lead', 0.5)
+    parts = []
+    for seg in T['segments']:
+        out = f"seg/{seg['id']}-a.wav"
+        src = f"audio/{seg['id']}.wav"
+        if os.path.exists(src):
+            run(['-i', src, '-af', f"adelay={int(lead*1000)}:all=1,apad,atrim=0:{seg['dur']},aresample=48000", '-ac', '1', out])
+        else:
+            run(['-f', 'lavfi', '-t', str(seg['dur']), '-i', 'anullsrc=r=48000:cl=mono', out])
+        parts.append(out)
+    open('seg/alist.txt', 'w').write(''.join(f"file '{os.path.basename(p)}'\n" for p in parts))
+    run(['-f', 'concat', '-safe', '0', '-i', 'seg/alist.txt', '-c', 'pcm_s16le', 'narration.wav'])
 
 if __name__ == '__main__':
     only = sys.argv[1:]
     for seg in T['segments']:
         if not only or seg['id'] in only: build(seg)
     srt()
+    narration()
     open('seg/list.txt', 'w').write(''.join(f"file '{s['id']}.mp4'\n" for s in T['segments']))
     run(['-f', 'concat', '-safe', '0', '-i', 'seg/list.txt', '-c', 'copy', 'roughcut-nosubs.mp4'])
     style = "Fontname=Inter,Fontsize=13,PrimaryColour=&H00FFFFFF,BackColour=&H99000000,BorderStyle=4,Outline=0,Shadow=0,MarginV=22"
-    run(['-i', 'roughcut-nosubs.mp4', '-vf', f"subtitles=near-miss-radar.en.srt:force_style='{style}'"] + ENC + ['roughcut-subs.mp4'])
+    run(['-i', 'roughcut-nosubs.mp4', '-i', 'narration.wav', '-map', '0:v', '-map', '1:a', '-vf', f"subtitles=near-miss-radar.en.srt:force_style='{style}'",
+         '-r', str(FPS), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '22', '-pix_fmt', 'yuv420p', '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-ar', '48000', '-c:a', 'aac', '-b:a', '160k', '-shortest', 'roughcut-voice-subs.mp4'])
+    run(['-i', 'roughcut-nosubs.mp4', '-i', 'narration.wav', '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-ar', '48000', '-c:a', 'aac', '-b:a', '160k', '-shortest', 'roughcut-voice.mp4'])
     print('done')
