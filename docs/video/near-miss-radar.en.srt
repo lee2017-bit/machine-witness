@@ -30,25 +30,25 @@ blind corner last month.
 People reported one.
 
 8
-00:00:23,500 --> 00:00:25,748
+00:00:23,500 --> 00:00:25,695
 The machines already notice.
 
 9
-00:00:25,798 --> 00:00:27,553
-This is my TurtleBot3.
+00:00:25,745 --> 00:00:28,581
+This is my TurtleBot3 on a real run.
 
 10
-00:00:27,603 --> 00:00:32,805
+00:00:28,631 --> 00:00:33,712
 When feet step into its path, the
 robot bridge logs a protective
 
 11
-00:00:32,855 --> 00:00:38,467
+00:00:33,762 --> 00:00:39,243
 stop and sends Near-Miss Radar, a
 Forge app for Jira, a signed event.
 
 12
-00:00:38,517 --> 00:00:41,750
+00:00:39,293 --> 00:00:42,450
 It lands on the floor plan in real time.
 
 13

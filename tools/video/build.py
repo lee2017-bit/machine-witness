@@ -31,7 +31,8 @@ def build(seg):
     elif src == 'stat':
         still('cards/stat.png', d, o)
     elif src == 'robot2':
-        center('clips/s2-robot.webm', 14.5, 'seg/s2a.mp4')
+        src_a = 'clips/s2-robot-real.mp4' if os.path.exists('clips/s2-robot-real.mp4') else 'clips/s2-robot.webm'
+        center(src_a, 14.5, 'seg/s2a.mp4')
         lab = 'Radar in local preview mode · simulated feed'
         center('clips/s2-live.webm', d - 14.5, 'seg/s2b-raw.mp4', start=4)
         run(['-i', 'seg/s2b-raw.mp4', '-vf', f"drawtext=fontfile={FONT.replace('Bold','Regular')}:text='{lab}':fontsize=26:fontcolor=white:box=1:boxcolor=0x172B4D@0.75:boxborderw=12:x=36:y=h-th-30"] + ENC + ['seg/s2b.mp4'])
