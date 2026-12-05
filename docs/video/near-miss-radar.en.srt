@@ -30,123 +30,124 @@ blind corner last month.
 People reported one.
 
 8
-00:00:23,500 --> 00:00:25,695
+00:00:23,500 --> 00:00:25,708
 The machines already notice.
 
 9
-00:00:25,745 --> 00:00:28,581
-This is my TurtleBot3 on a real run.
+00:00:25,758 --> 00:00:30,223
+This is my TurtleBot3, and
+its LiDAR sees people's feet.
 
 10
-00:00:28,631 --> 00:00:33,712
-When feet step into its path, the
-robot bridge logs a protective
+00:00:30,273 --> 00:00:35,464
+When feet come too close, the
+robot bridge logs a protective stop
 
 11
-00:00:33,762 --> 00:00:39,243
-stop and sends Near-Miss Radar, a
-Forge app for Jira, a signed event.
+00:00:35,514 --> 00:00:40,625
+and sends Near-Miss Radar, a Forge
+app for Jira, a signed event.
 
 12
-00:00:39,293 --> 00:00:42,450
+00:00:40,675 --> 00:00:43,850
 It lands on the floor plan in real time.
 
 13
-00:00:44,500 --> 00:00:47,749
+00:00:46,500 --> 00:00:49,749
 Workers without a Jira
 licence report the rest
 
 14
-00:00:47,799 --> 00:00:51,407
+00:00:49,799 --> 00:00:53,407
 from the service portal in
 three taps, anonymously.
 
 15
-00:00:51,457 --> 00:00:54,850
+00:00:53,457 --> 00:00:56,850
 A QR poster at each zone
 pre-fills the location.
 
 16
-00:00:56,500 --> 00:01:02,195
+00:00:58,500 --> 00:01:04,195
 Every hour the app compares each zone's
 rate per exposure hour with the site.
 
 17
-00:01:02,245 --> 00:01:06,225
+00:01:04,245 --> 00:01:08,225
 B7 is now a Jira work item
 with the evidence attached:
 
 18
-00:01:06,275 --> 00:01:11,000
+00:01:08,275 --> 00:01:13,000
 machine versus people reports,
 the trend, and what workers said.
 
 19
-00:01:16,500 --> 00:01:18,334
+00:01:18,500 --> 00:01:20,334
 Then the part nobody does:
 
 20
-00:01:18,384 --> 00:01:19,566
+00:01:20,384 --> 00:01:21,566
 checking the fix.
 
 21
-00:01:19,616 --> 00:01:24,494
+00:01:21,616 --> 00:01:26,494
 Fourteen days after a corrective
 action, an exact rate test decides.
 
 22
-00:01:24,544 --> 00:01:27,972
+00:01:26,544 --> 00:01:29,972
 The dock traffic lights
 cut close calls by about
 
 23
-00:01:28,022 --> 00:01:31,451
+00:01:30,022 --> 00:01:33,451
 ninety percent, so that
 work item closed itself.
 
 24
-00:01:31,501 --> 00:01:34,711
+00:01:33,501 --> 00:01:36,711
 The repainted crossing
 barely moved the rate,
 
 25
-00:01:34,761 --> 00:01:37,900
+00:01:36,761 --> 00:01:39,900
 so it reopened and asks for a different fix.
 
 26
-00:01:42,500 --> 00:01:47,450
+00:01:44,500 --> 00:01:49,450
 The supervisor records the next fix,
 and the fourteen-day check starts.
 
 27
-00:01:54,500 --> 00:01:58,240
+00:01:56,500 --> 00:02:00,240
 On Monday, the Rovo agent
 writes the toolbox talk
 
 28
-00:01:58,290 --> 00:02:01,799
+00:02:00,290 --> 00:02:03,799
 from the same numbers,
 and only those numbers.
 
 29
-00:02:01,849 --> 00:02:07,600
+00:02:03,849 --> 00:02:09,600
 The same tools are available to any
 agent through the Atlassian MCP server.
 
 30
-00:02:11,500 --> 00:02:13,909
+00:02:13,500 --> 00:02:15,909
 Dashboards show you a problem.
 
 31
-00:02:13,959 --> 00:02:20,465
+00:02:15,959 --> 00:02:22,465
 Jira is where someone owns it, fixes it,
 and gets told when the fix didn't work.
 
 32
-00:02:20,515 --> 00:02:24,481
+00:02:22,515 --> 00:02:26,481
 Near-Miss Radar runs
 entirely on Atlassian Forge,
 
 33
-00:02:24,531 --> 00:02:27,350
+00:02:26,531 --> 00:02:29,350
 so the data never leaves your site.

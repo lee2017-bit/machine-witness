@@ -16,9 +16,9 @@
     },
     {
       "id": "s2",
-      "dur": 21,
-      "src": "robot2",
-      "text": "The machines already notice. This is my TurtleBot3 on a real run. When feet step into its path, the robot bridge logs a protective stop and sends Near-Miss Radar, a Forge app for Jira, a signed event. It lands on the floor plan in real time."
+      "dur": 23,
+      "src": "robot3",
+      "text": "The machines already notice. This is my TurtleBot3, and its LiDAR sees people's feet. When feet come too close, the robot bridge logs a protective stop and sends Near-Miss Radar, a Forge app for Jira, a signed event. It lands on the floor plan in real time."
     },
     {
       "id": "s3",
