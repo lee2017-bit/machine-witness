@@ -30,6 +30,8 @@ def build(seg):
         still('cards/heinrich.png', d, o)
     elif src == 'stat':
         still('cards/stat.png', d, o)
+    elif src == 'live':
+        center('clips/s2-live.webm', d, o)
     elif src == 'robot':
         fc = (f"[0:v]scale=960:1080[l];[1:v]crop=1120:750:0:290,scale=960:-2,pad=960:1080:0:(oh-ih)/2:color={BG},"
               f"tpad=stop_mode=clone:stop_duration={d}[r];[l][r]hstack=inputs=2,trim=duration={d}")
@@ -49,6 +51,11 @@ def build(seg):
         run(['-loop', '1', '-i', 'cards/rovo-placeholder.png', '-vf', f"scale=3840:2160,zoompan=z='1+0.06*on/{n}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d={n}:s=1920x1080:fps={FPS}", '-t', str(d)] + ENC + [o])
     elif src == 'arch':
         still('cards/arch.png', d, o)
+    if seg.get('label'):
+        tmp = o.replace('.mp4', '-raw.mp4'); os.replace(o, tmp)
+        lab = seg['label'].replace(':', '\\:').replace("'", "")
+        run(['-i', tmp, '-vf', f"drawtext=fontfile={FONT.replace('Bold','Regular')}:text='{lab}':fontsize=26:fontcolor=white:box=1:boxcolor=0x172B4D@0.75:boxborderw=12:x=36:y=h-th-30"] + ENC + [o])
+        os.remove(tmp)
     print('built', o)
 
 def chunks(text, limit=84):

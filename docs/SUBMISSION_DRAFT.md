@@ -1,11 +1,11 @@
 # Devpost submission draft (Codegeist 2026)
 
-> Final draft, 2026-12-02 (options A and B applied). Remaining **[TODO]** items: video link, Marketplace link, "What I learned" in your own words. Every number below is listed with its source in `docs/SOURCES.md`.
+> Final, 2026-12-05. Remaining **[TODO]** items: video link and (if submitted) the Marketplace link. Every number below is listed with its source in `docs/SOURCES.md`.
 
 **Project name:** Near-Miss Radar
 **Tagline:** Robots and forklifts already see the close calls nobody reports. Near-Miss Radar puts them in Jira, finds the hotspots, and proves whether the fix worked.
 **Category:** Apps for Specialized Industries (manufacturing and warehouse EHS)
-**Bonus prize:** Best Marketplace published app
+**Bonus prize:** Best app with Atlassian MCP (default), or Best Marketplace published app if the listing is submitted
 
 ---
 
@@ -41,7 +41,7 @@ Warehouses and plants that already run Jira or Jira Service Management, and the 
 - **Modules:** `jira:projectPage` and `jira:issueContext` (Custom UI, React, Atlassian design tokens, light and dark), `jiraServiceManagement:portalRequestCreatePropertyPanel` with unlicensed and anonymous access, `trigger` on issue created, static `webtrigger` with HMAC signing, `scheduledTrigger`, `rovo:agent` with five `action`s, `rovo:mcp`.
 - **Security:** the anonymous portal panel has its own resolver that can only read the floor plan; the main resolver refuses non-licensed callers; destructive operations require project admin; web triggers verify HMAC signatures with a 5-minute window and never echo data (static responses).
 - **Statistics:** exposure-adjusted rates per zone, a hotspot rule relative to the site median, and an exact conditional binomial test for the before/after comparison, all in plain JavaScript with unit tests.
-- **Robot:** a ROS 2 bridge for a TurtleBot3 Burger watches LiDAR and commanded speed, logs a protective-stop event when something enters the front arc, and posts it signed to the app. Observe-only by default.
+- **Robot bridge:** `tools/robot_bridge` is a ROS 2 node for a TurtleBot3 Burger. It watches LiDAR and commanded speed and posts a signed protective-stop event when something enters the front arc while the robot moves. Observe-only by default. Its detection and signing logic is unit-tested (and cross-checked against the JavaScript verifier); it has not yet been run on a physical robot.
 - **Testing:** unit tests for the domain logic and signing (JavaScript and Python cross-check), plus end-to-end checks on two live sites through a development-only operator web trigger that is disabled in production.
 
 ## Challenges
@@ -54,17 +54,17 @@ Warehouses and plants that already run Jira or Jira Service Management, and the 
 
 - One click from a fresh site to a working story, with no robot or sensors needed.
 - The Rovo agent's brief matches the app's numbers exactly, because it can only quote what the actions return.
-- A real robot in the loop: a protective stop on the floor shows up on the Jira radar in seconds.
+- Anonymous reporting works end to end on a live site: a person with no account taps the floor plan on the portal, and the report lands on the radar with a thank-you comment on the request.
 
 ## What I learned
 
-**[TODO: rewrite in your own words]** Suggested points:
-- Forge SQL, Realtime and web triggers are enough for a real-time, no-backend app.
-- Anonymous access changes the threat model of every resolver behind a module.
-- In safety, an honest "not enough data yet" is more useful than a confident chart.
+- Forge SQL, Realtime, web triggers and scheduled triggers are enough to build a real-time app with no backend of my own, which also made the security review much shorter.
+- Opening a module to anonymous users changes the threat model of every resolver behind it. Giving the portal panel its own resolver with a single read was the simplest safe design.
+- In safety, an honest "not enough data yet" is worth more than a confident chart. Building the "monitoring" and "insufficient data" states took as much thought as the statistics.
 
 ## What's next
 
+- Run the ROS 2 bridge on a physical robot and connect a real AMR fleet manager feed.
 - Replace estimated exposure hours with real traffic data from fleet managers.
 - More adapters (VDA 5050 style AGV state messages, after checking the standard text).
 - Confluence weekly report macro; Teamwork Graph connector so near-miss evidence is searchable in Rovo across sites.
@@ -81,12 +81,19 @@ Near-Miss Radar is submitted to the Atlassian Marketplace as a free, Runs on Atl
 
 The app also implements an agent and MCP tools, described here for completeness: `rovo:agent` "Near-Miss Safety Brief" with five actions (one write action, `record-corrective-action`, runs only on explicit request after checking the user can comment on the work item), and `rovo:mcp` exposing the four read-only actions with an open `SKILL.md`.
 
+## Bonus prize write-up (use this instead if the Marketplace listing is not submitted): Best app with Atlassian MCP
+
+Near-Miss Radar's `rovo:mcp` module exposes four read-only actions as tools through the Atlassian MCP server: `get-safety-brief`, `get-zone-history`, `list-hotspots` and `check-action-effectiveness`. Any MCP client connected to a site with the app installed can ask "which zones are hotspots?" or "did the fix in SAFE-2 work?" and get the same numbers the Jira radar shows.
+
+An open skill file, https://github.com/lee2017-bit/near-miss-radar-docs/blob/main/SKILL.md, teaches third-party agents when and how to use the tools: a toolbox-talk playbook, a "did the fix work?" playbook, and rules (quote only returned numbers, never call a zone safe, never blame individuals). The same actions back the in-product Rovo agent, so Rovo and outside agents answer from one source of truth.
+
 ## Links
 
 - Installation link (production, Jira): https://developer.atlassian.com/console/install/e49ff9dc-a7eb-470d-9114-aaf14692d3d1?signature=AYABeKYJPXqdfpzQrsLO5w%2BDAwMAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucB%2FZVorxxH0LE02sdGPRHPkwAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDKM%2BsqIVWhiM3KIIGgIBEIA7luX9sTaqw6Uug4npqTIawO9vNFRYkLMG2CsqYl93%2BRpYsM9jQuDoPMINmNEXPOchOiYIih8vffUiQpwAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHYzrD%2B0LhMKt3sFE7FuvpzAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMFqQHFF3QvCVGdVRiAgEQgDvKPU3xSX64wZ3YsJ%2FEW2TmK%2FPOh7hyw%2Fg%2Bu0nWinKlvlbQIcm9rs53dlD981gd169V7IAZR6CcNNHd7QAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAfWQ230B3UdKdnsQ7qzYzlMAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAyzSuUxpz%2BhRQ2J2jQCARCAO1Ajg%2Bp6xU50V32eWpyIWbtiv%2BA2H8a3pPtK6a4qFWYVbjhYpOC2%2B%2F8jki1Htnfq0XyjKCY7HY0BNbHBAgAAAAAMAAAQAAAAAAAAAAAAAAAAAKlof0T2MtudT3LxdkhSgtH%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJD0TSoYvBYTJf1%2FH43m7y3mgB7cZHV03rnZntHE%2BhlDG2iUsgeN0jN7TdJTr7TxfKgbO5lsP4T00y4TWFEF56ugCI%3D&product=jira
   (generated 2026-11-16; regenerating it in the console invalidates this one)
 - Video: **[TODO: YouTube link after upload]**
-- Code: https://github.com/lee2017-bit/near-miss-radar **[make public before submission]**
+- Code: https://github.com/lee2017-bit/near-miss-radar (include only if public)
+- Public docs and open SKILL.md: https://github.com/lee2017-bit/near-miss-radar-docs
 - Setup for judges: https://github.com/lee2017-bit/near-miss-radar-docs/blob/main/SETUP.md (same text as `docs/JUDGE_SETUP.md`)
 - Marketplace listing or review ticket: **[TODO: link after submitting the listing]**
 - Sources for every number: `docs/SOURCES.md`

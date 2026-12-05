@@ -30,16 +30,16 @@ blind corner last month.
 People reported one.
 
 8
-00:00:23,500 --> 00:00:25,373
+00:00:23,500 --> 00:00:25,484
 The machines already notice.
 
 9
-00:00:25,423 --> 00:00:31,348
-When this robot's scanner stops it for a
-person, Near-Miss Radar, a Forge app for Jira,
+00:00:25,534 --> 00:00:31,584
+When a robot's scanner stops it for a person,
+Near-Miss Radar, a Forge app for Jira,
 
 10
-00:00:31,398 --> 00:00:35,950
+00:00:31,634 --> 00:00:36,450
 receives a signed event and puts
 it on the floor plan in real time.
 
