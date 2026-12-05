@@ -30,6 +30,13 @@ def build(seg):
         still('cards/heinrich.png', d, o)
     elif src == 'stat':
         still('cards/stat.png', d, o)
+    elif src == 'robot2':
+        center('clips/s2-robot.webm', 14.5, 'seg/s2a.mp4')
+        lab = 'Radar in local preview mode · simulated feed'
+        center('clips/s2-live.webm', d - 14.5, 'seg/s2b-raw.mp4', start=4)
+        run(['-i', 'seg/s2b-raw.mp4', '-vf', f"drawtext=fontfile={FONT.replace('Bold','Regular')}:text='{lab}':fontsize=26:fontcolor=white:box=1:boxcolor=0x172B4D@0.75:boxborderw=12:x=36:y=h-th-30"] + ENC + ['seg/s2b.mp4'])
+        open('seg/s2list.txt', 'w').write("file 's2a.mp4'\nfile 's2b.mp4'\n")
+        run(['-f', 'concat', '-safe', '0', '-i', 'seg/s2list.txt', '-c', 'copy', o])
     elif src == 'live':
         center('clips/s2-live.webm', d, o)
     elif src == 'robot':

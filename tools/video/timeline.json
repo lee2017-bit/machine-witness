@@ -16,10 +16,9 @@
     },
     {
       "id": "s2",
-      "dur": 16,
-      "src": "live",
-      "text": "The machines already notice. When a robot's scanner stops it for a person, Near-Miss Radar, a Forge app for Jira, receives a signed event and puts it on the floor plan in real time.",
-      "label": "Simulated machine feed (Simulate shift) \u00b7 demo data"
+      "dur": 21,
+      "src": "robot2",
+      "text": "The machines already notice. This is my TurtleBot3. When feet step into its path, the robot bridge logs a protective stop and sends Near-Miss Radar, a Forge app for Jira, a signed event. It lands on the floor plan in real time."
     },
     {
       "id": "s3",
