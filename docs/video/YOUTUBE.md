@@ -1,6 +1,6 @@
 # YouTube upload
 
-- **File:** the final video I send (`near-miss-radar-final.mp4`).
+- **File:** the final video I send (`machine-witness-final.mp4`).
 - **Title:** `Machine Witness: close calls from robots and forklifts, verified in Jira (Codegeist 2026)`
 - **Visibility:** Public (the rules require a public video).
 - **Audience:** "No, it's not made for kids".
