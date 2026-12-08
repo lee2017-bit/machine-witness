@@ -9,7 +9,7 @@
 - 파일: 채팅으로 보낸 `machine-witness-final.mp4` (3분 17초)
 - 제목, 설명, 설정은 `docs/video/YOUTUBE.md`에 있습니다.
 - **공개(Public)**로 올리고, 시청자층은 "아동용 아님"을 고르세요.
-- 올린 뒤 링크를 채팅으로 보내 주세요. 문서의 영상 링크를 제가 바꿉니다.
+- 완료 (2026-12-08): https://youtu.be/37bvrRC-Q9g
 
 ## ② Devpost 수정 (20분)
 
@@ -25,7 +25,7 @@
 
 ## ④ 옛 YouTube 영상 정리
 
-- Devpost에 새 링크를 넣은 뒤, 옛 영상(https://youtu.be/JcCT47esGxo)을 비공개로 바꾸거나 삭제합니다.
+- Devpost에 새 링크(https://youtu.be/37bvrRC-Q9g)를 넣고 저장한 뒤, 옛 "Near-Miss Radar" 영상을 비공개로 바꾸거나 삭제합니다.
 
 ## ⑤ 근로계약서 확인
 
