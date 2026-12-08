@@ -10,7 +10,7 @@ Field names on Devpost may differ slightly; the content is all here.
 | About the project (story) | `docs/SUBMISSION_DRAFT.md`, from "## Inspiration" through "## What's next" |
 | Built with | `atlassian-forge`, `jira`, `jira-service-management`, `rovo`, `mcp`, `forge-sql`, `react`, `javascript`, `ros2`, `python` |
 | Try it out links | Installation link (from `docs/SUBMISSION_DRAFT.md` → Links), https://github.com/lee2017-bit/near-miss-radar-docs (public docs, setup, open SKILL.md), plus https://github.com/lee2017-bit/near-miss-radar only if the code repository is public |
-| Video demo link | YouTube link (public) |
+| Video demo link | https://youtu.be/JcCT47esGxo |
 | Image gallery | `docs/marketplace/highlight-1-radar.png`, `highlight-2-hotspot.png`, `highlight-3-verify.png`, `screenshot-worker-portal.png` |
 | Category | Apps for Specialized Industries |
 | Bonus prize | **Best app with Atlassian MCP** (no extra work), or **Best Marketplace published app** if you submitted the listing |

@@ -4,7 +4,7 @@
 
 Atlassian Forge app for Jira · Codegeist 2026 · Apps for Specialized Industries (manufacturing and warehouse EHS)
 
-- Demo video: **[link after upload]**
+- Demo video: https://youtu.be/JcCT47esGxo
 - Setup for judges: [docs/JUDGE_SETUP.md](docs/JUDGE_SETUP.md)
 - Public docs, privacy policy and support: https://github.com/lee2017-bit/near-miss-radar-docs
 - Sources for every number in the submission: [docs/SOURCES.md](docs/SOURCES.md)
