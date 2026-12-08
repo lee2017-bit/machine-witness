@@ -22,14 +22,23 @@ def build(seg):
     d, o = seg['dur'], f"seg/{seg['id']}.mp4"
     n = d * FPS
     src = seg['src']
-    if src == 'opening':
-        z = f"zoompan=z='1+1.15*min(on/{n*0.6},1)':x='(1920-560*min(on/{n*0.6},1))-iw/zoom/2':y='(1080+300*min(on/{n*0.6},1))-ih/zoom/2':d={n}:s=1920x1080:fps={FPS}"
-        txt = f"drawtext=fontfile={FONT}:text='Machines 15   ·   People 1':fontsize=72:fontcolor=white:box=1:boxcolor=0x172B4D@0.85:boxborderw=28:x=(w-tw)/2:y=h*0.12:enable='gte(t,4)'"
-        run(['-loop', '1', '-i', 'cards/radar-open.png', '-vf', f"scale=3840:2160,{z},{txt}", '-t', str(d)] + ENC + [o])
+    if src in ('opening', 'match'):
+        # zoom from the full screen into a focus point recorded by cards.cjs
+        f = json.load(open('cards/focus.json'))['radar-open' if src == 'opening' else 'match']
+        zmax = 1.15 if src == 'opening' else 0.7
+        p = f"min(on/{n*0.6},1)"
+        z = f"zoompan=z='1+{zmax}*{p}':x='(1920+({2*f['x']}-1920)*{p})-iw/zoom/2':y='(1080+({2*f['y']}-1080)*{p})-ih/zoom/2':d={n}:s=1920x1080:fps={FPS}"
+        vf = f"scale=3840:2160,{z}"
+        if src == 'opening':
+            vf += f",drawtext=fontfile={FONT}:text='Machines 15   ·   People 1':fontsize=72:fontcolor=white:box=1:boxcolor=0x172B4D@0.85:boxborderw=28:x=(w-tw)/2:y=h*0.12:enable='gte(t,4)'"
+        img = 'cards/radar-open.png' if src == 'opening' else 'cards/match.png'
+        run(['-loop', '1', '-i', img, '-vf', vf, '-t', str(d)] + ENC + [o])
     elif src == 'heinrich':
         still('cards/heinrich.png', d, o)
     elif src == 'stat':
         still('cards/stat.png', d, o)
+    elif src in ('study', 'graph'):
+        run(['-loop', '1', '-i', f'cards/{src}.png', '-vf', f"scale=3840:2160,zoompan=z='1+0.04*on/{n}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d={n}:s=1920x1080:fps={FPS}", '-t', str(d)] + ENC + [o])
     elif src == 'robot3':
         # four shots timed to the narration: robot driving, real feet + LiDAR, bridge log, radar
         A = audio_len(seg) or (d - 2)
@@ -43,7 +52,7 @@ def build(seg):
         run(['-ss', '17', '-t', '18', '-i', 'clips/contest-40s.mp4', '-vf', f'setpts=PTS/{speed:.4f},scale=1920:1080,' + lab('Real person · real TurtleBot3 LiDAR (right) · from my Robotics Crossover Contest entry, sped up').replace('y=h-th-30', 'y=30'), '-t', f'{t2:.2f}'] + ENC + ['seg/s2p2.mp4'])
         run(['-i', 'clips/s2-term.webm', '-t', f'{t3:.2f}', '-vf', 'scale=1920:1080,tpad=stop_mode=clone:stop_duration=5'] + ENC + ['seg/s2p3.mp4'])
         center('clips/s2-live.webm', t4, 'seg/s2p4-raw.mp4', start=4)
-        run(['-i', 'seg/s2p4-raw.mp4', '-vf', lab('Radar in local preview mode · simulated feed')] + ENC + ['seg/s2p4.mp4'])
+        run(['-i', 'seg/s2p4-raw.mp4', '-vf', lab('Witness board in local preview mode · simulated feed')] + ENC + ['seg/s2p4.mp4'])
         open('seg/s2list.txt', 'w').write(''.join(f"file 's2p{i}.mp4'\n" for i in range(1, 5)))
         run(['-f', 'concat', '-safe', '0', '-i', 'seg/s2list.txt', '-c', 'copy', o])
     elif src == 'robot2':

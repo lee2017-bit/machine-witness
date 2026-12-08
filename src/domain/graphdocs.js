@@ -48,7 +48,7 @@ export function buildZoneDocuments({ plant, events, hotspots = [], now, siteUrl 
 
     const summary =
       `${z.total} close calls in the last ${stats.windowDays} days: ${z.machine} logged by machines, ${z.human} reported by people` +
-      (z.human ? ` (${z.corroborated} of them match a machine event)` : '') +
+      (z.human ? ` (${z.corroborated} of them ${z.corroborated === 1 ? 'matches' : 'match'} a machine event)` : '') +
       `. Rate ${z.ratePer100h} per 100 exposure hours, ${z.vsSite != null ? `${z.vsSite}x` : 'no'} site median${z.isHotspot ? '; a near-miss hotspot' : ''}.`;
 
     const lines = [
@@ -61,7 +61,7 @@ export function buildZoneDocuments({ plant, events, hotspots = [], now, siteUrl 
       ...inWindow.slice(0, MAX_LOG_LINES).map((e) => {
         if (e.source === 'human') {
           const m = matches.get(e.id);
-          return `${stamp(e.ts)} person report (note kept in the app)${m ? `; ${describeMatch(m).toLowerCase()}` : ''}`;
+          return `${stamp(e.ts)} person report (note kept in the app)${m ? `; ${describeMatch(m).replace(/^Matches/, 'matches')}` : ''}`;
         }
         return `${stamp(e.ts)} ${e.deviceId || 'machine'} ${TYPE_TEXT[e.type] || e.type}${e.minDistanceM != null ? `, ${e.minDistanceM} m` : ''}`;
       }),

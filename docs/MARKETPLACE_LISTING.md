@@ -40,9 +40,9 @@ Images are in `docs/marketplace/`. Full screenshots are 1840 x 900, cropped vers
   Machines already log protective stops and proximity alerts. A signed web trigger brings them into Jira next to anonymous worker reports, on a live floor plan with zone rates per 100 exposure hours.
   ```
 - **Screenshot:** `highlight-1-radar.png` · **Cropped:** `highlight-1-radar-crop.png`
-- **Caption** (220 max, 132 used):
+- **Caption** (220 max, 139 used):
   ```
-  The radar page in a Jira space: machine-logged and person-reported close calls, hotspot zones outlined in red, zones ranked by rate.
+  The Witness board in a Jira space: machine-logged vs person-reported close calls, the live sensor floor and witness log, and hotspot zones.
   ```
 - **Additional screenshot:** `screenshot-worker-portal.png`
   ```
@@ -75,17 +75,17 @@ Images are in `docs/marketplace/`. Full screenshots are 1840 x 900, cropped vers
   Traffic lights at the receiving dock: rate down 89% (p<0.001), work item closed. Repainted crossing: down 23% (p=0.34), reopened.
   ```
 
-## More details (plain text, 962 characters; kept under the older 1000-character limit)
+## More details (plain text, 964 characters; kept under the older 1000-character limit)
 
 ```
 Near misses are the earliest warning a safety team gets, and most are never reported. Machine Witness brings the close calls your machines already detect into Jira, where work is assigned and tracked.
 
 - Machine feeds: a signed web trigger accepts events from AMR fleet managers, forklift proximity tags and robot bridges.
-- Worker reports: a "Report a near miss" portal form with a tap-to-locate floor plan, open to anonymous users.
+- Worker reports: a portal form with a tap-to-locate floor plan, open to anonymous users. A report that matches a machine event at the same spot is linked to it.
 - Hotspots: exposure-adjusted zone rates and automatic hotspot work items with the evidence.
-- Verification: an exact before/after rate test that says "insufficient data" instead of guessing.
-- Rovo: a Safety Brief agent that quotes only the app's numbers, plus read-only tools on the Atlassian MCP server.
-- Runs on Atlassian: Forge storage only, no external servers.
+- Verification: an exact before/after rate test, measured on 300,000 simulated fixes.
+- Rovo: a Safety Brief agent, read-only MCP tools, and a Teamwork Graph connector for Rovo Search.
+- Runs on Atlassian: no external servers.
 
 Try it: Setup > Install demo site loads a fictional plant with 45 days of data.
 Machine Witness never controls machines and is not a functional safety system.
@@ -116,6 +116,7 @@ Answers for a Forge app that qualifies for **Runs on Atlassian**. Question wordi
 |---|---|
 | Where is end-user data stored? | Only in Atlassian-hosted Forge storage: Forge SQL (close-call events, hotspots) and the Forge key-value store (settings, signing secret as a Forge secret). |
 | Data egress / external hosts | None. The manifest declares no external fetch or remote backends. |
+| Teamwork Graph | Off until an admin connects the connector. Then one close-call log per zone (counts, event types, equipment IDs, times, matches, hotspot work items; never person-report notes) goes to Atlassian Teamwork Graph, visible to everyone on the site, removed on disconnect. |
 | Third parties / sub-processors | None besides Atlassian. |
 | Personal data | The app does not store Atlassian account IDs, names, email addresses, images or location of people. Worker reports carry a zone, a position on the floor plan, a severity and an optional short note; the form asks people not to include names. Device IDs are equipment IDs such as `AMR-01`. |
 | Data residency | Forge SQL and the key-value store are Forge hosted storage, which Atlassian lists as data residency enabled. No remote storage. |
@@ -136,8 +137,9 @@ Answers for a Forge app that qualifies for **Runs on Atlassian**. Question wordi
 | `read:servicedesk-request` | Read the near-miss location that the portal panel stores on a new request. |
 | `read:requesttype:jira-service-management` | List service projects and request types so an admin can pick where workers report. |
 | `write:requesttype:jira-service-management` | Create the "Report a near miss" request type when the admin asks for it. |
+| `read:object:jira`, `write:object:jira`, `delete:object:jira` | Teamwork Graph connector: write and replace the per-zone close-call logs after an admin connects it. |
 
-Modules that need no extra scope: `jira:projectPage`, `jira:issueContext`, `jiraServiceManagement:portalRequestCreatePropertyPanel`, `trigger` (issue created), `webtrigger` (static responses), `scheduledTrigger`, `sql`, `rovo:agent`, `action`, `rovo:mcp`.
+Modules that need no extra scope: `jira:projectPage`, `jira:issueContext`, `jiraServiceManagement:portalRequestCreatePropertyPanel`, `trigger` (issue created), `webtrigger` (static responses), `scheduledTrigger`, `sql`, `rovo:agent`, `action`, `rovo:mcp`. `graph:connector` uses the three object scopes above.
 
 ## Release notes for the first version
 

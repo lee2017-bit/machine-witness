@@ -18,34 +18,37 @@ Where people, forklifts and mobile robots share aisles, most close calls are nev
 ## What it does
 
 1. **Collects close calls from machines and people.** A signed web trigger accepts events from AMR fleet managers, forklift proximity systems and robot bridges, using a vendor-neutral schema and two adapters. Workers without a Jira licence report on the Jira Service Management portal: a "Report a near miss" request type shows a tap-to-locate floor plan (anonymous access supported), and zone poster links pre-fill the location.
-2. **Shows the floor as it really is.** A Jira project page shows a live floor plan with every close call, zones tinted by rate per 100 exposure hours, and the gap between what machines logged and what people reported ("B7: machines 15, people 1").
-3. **Raises hotspots as Jira work items.** An hourly scan flags zones with 8+ close calls at 2x the site median and creates a work item with the evidence.
-4. **Verifies the fix.** Record the corrective action on the work item. After 14 days the app compares the before and after rates with an exact Poisson rate test, then closes the work item if the fix worked or reopens it if it did not, with the numbers in a comment.
-5. **Briefs the crew.** The Rovo agent "Machine Witness Safety Brief" writes Monday's toolbox talk from the same facts. The same tools are exposed through the Atlassian MCP server, with an open `SKILL.md` for third-party agents.
+2. **Links the two witnesses.** A person's report that lands where a machine logged a close call shortly before (within 6 m, up to 2 hours earlier) is linked to that machine event.
+3. **Shows the witness gap.** The Witness board leads with machine-logged vs person-reported close calls, then the live sensor floor with the witness log, and each zone's machine vs people counts ("B7: machines 15, people 1").
+4. **Raises hotspots as Jira work items.** An hourly scan flags zones with 8+ close calls at 2x the site median and creates a work item with the evidence.
+5. **Verifies the fix.** Record the corrective action on the work item. The app compares the before and after rates with an exact Poisson rate test, then closes the work item if the fix worked, extends a promising check to day 28, or reopens it with "no measurable drop", with the numbers in a comment. The rule is measured on 300,000 simulated fixes: [docs/VERIFICATION_STUDY.md](docs/VERIFICATION_STUDY.md).
+6. **Briefs the crew and any agent.** The Rovo agent "Machine Witness Safety Brief" writes Monday's toolbox talk from the same facts. The same tools are exposed through the Atlassian MCP server, with an open `SKILL.md` for third-party agents.
+7. **Feeds Teamwork Graph.** A connector sends one close-call log per zone to Teamwork Graph for Rovo Search and Chat (never person-report notes).
 
 ## Forge modules
 
 | Module | Use |
 | --- | --- |
-| `jira:projectPage` (Custom UI) | Radar, hotspots, worker report form, setup |
+| `jira:projectPage` (Custom UI) | Witness board, hotspots, worker report form, setup |
 | `jira:issueContext` | Evidence panel on hotspot work items (shown only when the issue property exists) |
 | `jiraServiceManagement:portalRequestCreatePropertyPanel` | Floor-plan location picker in the customer portal, with its own minimal resolver for anonymous users |
 | `trigger` (`avi:jira:created:issue`) | Puts portal reports on the map and thanks the reporter |
 | `webtrigger` (static responses, HMAC-signed) | Machine event ingest |
 | `sql` (Forge SQL) | Events and hotspots |
 | `scheduledTrigger` | Hourly hotspot scan and fix verification |
-| Forge Realtime | New close calls appear on open radars immediately |
+| Forge Realtime | New close calls appear on open Witness boards immediately |
 | `rovo:agent` + 5 `action`s | Machine Witness Safety Brief agent |
 | `rovo:mcp` | The read-only tools for MCP clients |
+| `graph:connector` | Per-zone close-call logs in Teamwork Graph for Rovo Search and Chat (after an admin connects it) |
 
-The app has no egress and no external backend, and stores no personal data. A development-only operator web trigger (`ops`, enabled only when the encrypted `NMR_OPS_SECRET` variable is set) lets `tools/ops.py` run the same operations as the UI buttons for automated end-to-end checks.
+The app has no egress and no external backend, and stores no personal data. Tests: `npm test` (JavaScript), `npm run test:bridge` (Python), `npm run study` (verification study). A development-only operator web trigger (`ops`, enabled only when the encrypted `NMR_OPS_SECRET` variable is set) lets `tools/ops.py` run the same operations as the UI buttons for automated end-to-end checks.
 
 ## Try it without a robot
 
 1. Install the app and open **Machine Witness** from a Jira space's top tabs (it may be under **More**).
 2. **Setup → Install demo site** loads a fictional site with 45 days of data and two earlier hotspot work items.
 3. **Run hotspot scan**: B7 becomes a new work item; A1's fix is verified and closed; C2's fix is reopened.
-4. **Simulate shift** streams live close calls onto the floor plan.
+4. **Simulate shift** streams live close calls onto the sensor floor.
 5. Open the B7 work item to see the evidence panel, then record a corrective action.
 
 ## Repository

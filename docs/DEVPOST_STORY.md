@@ -8,15 +8,19 @@ The stakes are real. In 2022, 73 U.S. workers died in incidents where a forklift
 
 The machines, though, already notice. An AMR's safety scanner triggers a protective stop when someone steps into its path; a forklift proximity tag beeps when a pedestrian is too close. Those logs sit in vendor consoles and get overwritten. And when a hotspot is fixed (a mirror, a painted crossing, a traffic light), nobody goes back to check whether the close calls actually went down, even though ISO 45001 asks organisations to review the effectiveness of corrective actions.
 
+As plants add more autonomous machines, the machines see more of the floor than people do. What they witness should become the site's safety memory, not a log that gets overwritten.
+
 Codegeist's theme, "build with context", fit exactly: the context is already being generated on the floor. It just never reaches the place where work gets assigned and tracked.
 
 ## What it does
 
 1. **Collects close calls from machines and people.** A signed Forge web trigger accepts events from AMR fleet managers, forklift proximity systems and robot bridges (vendor-neutral schema plus two adapters). Workers without a Jira licence report on the Jira Service Management portal: the "Report a near miss" form shows a tap-to-locate floor plan, works for anonymous users, and zone poster QR links pre-fill the location.
-2. **Shows the floor as it really is.** A Jira project page shows a live floor plan with every close call, zones ranked by rate per 100 exposure hours, and the gap between what machines logged and what people reported. In the demo: "B7 blind corner: machines 15, people 1".
-3. **Raises hotspots as Jira work items.** An hourly scan flags zones with 8+ close calls at twice the site median and creates a work item with the evidence. The work item gets an evidence panel: machine vs people counts, a 45-day trend and what workers said.
-4. **Verifies the fix.** Record the corrective action on the work item. After 14 days the app compares the before and after rates with an exact conditional Poisson test. If the drop is real and at least 30%, it closes the work item with the numbers; if not, it reopens it and asks for a different action. With too little data it says so instead of guessing.
-5. **Briefs the crew.** The Rovo agent "Machine Witness Safety Brief" writes Monday's toolbox talk from the same facts and quotes only numbers the app returned. The read-only tools are also exposed through the Atlassian MCP server, with an open `SKILL.md` for third-party agents.
+2. **Links the two witnesses.** When a person's report lands where a machine logged a close call shortly before (within 6 m, up to 2 hours earlier), the app links them: two witnesses, one hazard. The match shows in the witness log, as a dotted line on the floor, on the work item and in the Rovo tools. In the demo, 8 of 17 person reports match a machine event.
+3. **Shows the witness gap.** The Witness board in each Jira space leads with the gap between what machines logged and what people reported (66 vs 17 in the demo), then a live sensor floor with the witness log, and each zone's machine vs people counts side by side, ranked by rate per 100 exposure hours. In the demo: "B7 blind corner: machines 15, people 1".
+4. **Raises hotspots as Jira work items.** An hourly scan flags zones with 8+ close calls at twice the site median and creates a work item with the evidence. The work item gets an evidence panel: machine vs people counts, a 45-day trend and what workers said.
+5. **Verifies the fix, and the check itself is measured.** Record the corrective action on the work item. The app compares the before and after rates with an exact conditional Poisson test. A real drop of 30% or more closes the work item with the numbers; a promising but inconclusive drop on day 14 gets 14 more days instead of a reopen; otherwise the work item reopens with "no measurable drop" and asks for a different action. With too little data it says so instead of guessing. I ran 300,000 simulated fixes through this exact code (details below).
+6. **Briefs the crew and any agent.** The Rovo agent "Machine Witness Safety Brief" writes Monday's toolbox talk from the same facts and quotes only numbers the app returned. The read-only tools are also exposed through the Atlassian MCP server, with an open `SKILL.md` for third-party agents.
+7. **Turns machine testimony into company knowledge.** A Teamwork Graph connector sends one close-call log per zone to Teamwork Graph, so Rovo Search and Chat can answer "how many protective stops at the B7 corner last month?" without opening the app. Person-report notes are never sent.
 
 ## Who it is for
 
@@ -26,34 +30,48 @@ Warehouses and plants that already run Jira or Jira Service Management, and the 
 
 ## How I built it
 
-- **Forge, Runs on Atlassian:** no egress, no external backend. Forge SQL for events and hotspots, Forge KVS secrets for the ingest key, Forge Realtime so new close calls appear on every open radar immediately.
-- **Modules:** `jira:projectPage` and `jira:issueContext` (Custom UI, React, Atlassian design tokens, light and dark), `jiraServiceManagement:portalRequestCreatePropertyPanel` with unlicensed and anonymous access, `trigger` on issue created, static `webtrigger` with HMAC signing, `scheduledTrigger`, `rovo:agent` with five `action`s, `rovo:mcp`.
-- **Security:** the anonymous portal panel has its own resolver that can only read the floor plan; the main resolver refuses non-licensed callers; destructive operations require project admin; web triggers verify HMAC signatures with a 5-minute window and never echo data (static responses).
-- **Statistics:** exposure-adjusted rates per zone, a hotspot rule relative to the site median, and an exact conditional binomial test for the before/after comparison, all in plain JavaScript with unit tests.
+- **Forge, Runs on Atlassian:** no egress, no external backend. Forge SQL for events and hotspots, Forge KVS secrets for the ingest key, Forge Realtime so new close calls appear on every open Witness board immediately.
+- **Modules:** `jira:projectPage` and `jira:issueContext` (Custom UI, React, Atlassian design tokens, light and dark), `jiraServiceManagement:portalRequestCreatePropertyPanel` with unlicensed and anonymous access, `trigger` on issue created, static `webtrigger` with HMAC signing, `scheduledTrigger`, `rovo:agent` with five `action`s, `rovo:mcp`, and `graph:connector` (Teamwork Graph, `@forge/teamwork-graph`).
+- **Security:** the anonymous portal panel has its own resolver that can only read the floor plan; the main resolver refuses non-licensed callers; destructive operations require project admin; web triggers verify HMAC signatures with a 5-minute window and never echo data (static responses). The connector sends no free-text notes and uses the documented workspace-wide permission.
+- **Statistics:** exposure-adjusted rates per zone, a hotspot rule relative to the site median, a space-and-time match between person reports and machine events, and an exact conditional binomial test for the before/after comparison, all in plain JavaScript.
 - **Robot bridge:** `tools/robot_bridge` is a ROS 2 node for a TurtleBot3 Burger. It watches LiDAR and commanded speed and posts a signed protective-stop event when something enters the front arc while the robot moves. Observe-only by default. Its detection and signing logic is unit-tested and cross-checked against the JavaScript verifier, and `replay_demo.py` drives the same detector and signed delivery into a live site with synthetic LiDAR ranges (shown in the video next to real footage of my TurtleBot3 and of the feet its LiDAR sees, from two earlier projects). It has not yet run on the physical robot.
-- **Testing:** unit tests for the domain logic and signing (JavaScript and Python cross-check), plus end-to-end checks on two live sites through a development-only operator web trigger that is disabled in production.
+- **Testing:** 72 JavaScript tests (domain logic, signing, adapters, matching, the connector's documents, and a small version of the verification study on every run), 4 Python tests for the bridge, and end-to-end checks on two live sites through a development-only operator web trigger that is disabled in production.
+
+## Measured, not claimed
+
+A wrong "the fix worked" is the worst error this app can make: the team stops looking at a hazard that is still there. So I simulated 300,000 corrective actions with a known true effect and ran each one through the app's own decision code, looking at the evidence every day the way the hourly scan does.
+
+| | First rule | Current rule |
+|---|---|---|
+| Fix that changed nothing, closed as "worked" (worst case) | 7.8% | **3.5%** |
+| 90% drop, confirmed (worst case, 0.6+ close calls a day) | 78.1% | **83.6%** |
+| 90% drop, wrongly reopened (worst case, 0.6+ close calls a day) | 17.0% | **11.6%** |
+
+The first rule used 5% at every daily look, so chance got eight tries. Now early looks need p < 0.005, day 14 and day 28 decide at p < 0.03, and a promising drop gets more time instead of a reopen. Quiet zones (0.3 close calls a day) still cannot prove a moderate fix quickly; the app says "not enough data" or "no measurable drop" rather than guessing. Full tables and limits: https://github.com/lee2017-bit/near-miss-radar-docs/blob/main/VERIFICATION_STUDY.md
 
 ## Challenges
 
-- **Making "did the fix work?" honest.** A naive before/after percentage calls random noise a success. I used an exact rate test with a minimum effect size, an explicit "monitoring" state before 7 days and an "insufficient data" verdict.
+- **Making "did the fix work?" honest.** A naive before/after percentage calls random noise a success. I used an exact rate test with a minimum effect size, an explicit "monitoring" state before 7 days and an "insufficient data" verdict, and then the simulation above showed that checking every day still inflated false successes, so I changed the thresholds.
 - **Anonymous reporting without leaking data.** Opening a module to anonymous users means every resolver behind it is reachable. The portal panel got its own resolver with exactly one read.
+- **Matching without merging.** A matched report and machine event describe the same hazard, but merging them would change every rate. The app links them and keeps counting both, so before/after comparisons stay like for like; the demo data was built so the matches change no count or verdict.
 - **A demo that is reproducible on any judge's site.** Demo data is generated deterministically relative to "now", so the same three stories (new hotspot, fix that worked, fix that did not) appear on every install.
 
 ## Accomplishments
 
 - One click from a fresh site to a working story, with no robot or sensors needed.
 - The Rovo agent's brief matches the app's numbers exactly, because it can only quote what the actions return.
-- Anonymous reporting works end to end on a live site: a person with no account taps the floor plan on the portal, and the report lands on the radar with a thank-you comment on the request.
+- Anonymous reporting works end to end on a live site: a person with no account taps the floor plan on the portal, and the report lands on the Witness board with a thank-you comment on the request.
+- The Teamwork Graph connector runs on the demo site: its first sync was accepted for all 10 zone logs.
 
 ## What I learned
 
 - Forge SQL, Realtime, web triggers and scheduled triggers are enough to build a real-time app with no backend of my own, which also made the security review much shorter.
 - Opening a module to anonymous users changes the threat model of every resolver behind it. Giving the portal panel its own resolver with a single read was the simplest safe design.
-- In safety, an honest "not enough data yet" is worth more than a confident chart. Building the "monitoring" and "insufficient data" states took as much thought as the statistics.
+- In safety, an honest "not enough data yet" is worth more than a confident chart, and a statistical rule is only as good as the way it is applied: looking every day is a different test from looking once.
 
 ## What's next
 
 - Run the ROS 2 bridge on a physical robot and connect a real AMR fleet manager feed.
 - Replace estimated exposure hours with real traffic data from fleet managers.
 - More adapters (VDA 5050 style AGV state messages, after checking the standard text).
-- Confluence weekly report macro; Teamwork Graph connector so near-miss evidence is searchable in Rovo across sites.
+- Restrict the Teamwork Graph logs to a chosen group instead of the whole site; a Confluence weekly report.

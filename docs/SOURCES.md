@@ -10,6 +10,9 @@ Every number in the Devpost text and the video comes from this list. Each page w
 | 4 | OSHA encourages investigating close calls | OSHA, "Incident Investigation", https://www.osha.gov/incident-investigation | "OSHA strongly encourages employers to investigate all incidents in which a worker was hurt, as well as close calls (sometimes called "near misses")…" |
 | 5 | OSHA recommends anonymous reporting | OSHA, "Worker Participation", https://www.osha.gov/safety-management/worker-participation | "Include an option for anonymous reporting to reduce fear of reprisal." |
 | 6 | ISO 45001 asks organisations to review whether corrective actions worked | ISO 45001:2018, clause 10.2 ("review the effectiveness of any action taken, including corrective action") | Quoted from the standard's text; cite the clause, not a percentage. |
+| 7 | Fix check: no-effect fixes closed as "worked" at most 3.5% (first rule 7.8%); 90% drops confirmed at least 83.6% (first rule 78.1%) at 0.6+ close calls a day; wrongly reopened at most 11.6% (17.0%); 300,000 simulated fixes | Own study, `docs/VERIFICATION_STUDY.md`, reproducible with `node tools/study/verification-study.mjs 10000 --md` (seeded) | Worst cases over 0.3, 0.6, 1, 1.5 and 3 close calls a day, 10,000 actions per row, 30 rows per rule. |
+| 8 | Demo: 8 of 17 person reports match a machine event; machines 66, people 17; B7 machines 15, people 1 | Fictional demo data, `src/domain/simulate.js` (seeded), shown on the Witness board | Matching rule: within 6 m, up to 2 hours before the report or 15 minutes after (`src/domain/corroborate.js`). |
+| 9 | Teamwork Graph connector: first sync accepted 10 of 10 zone logs | Forge development log on the demo site, 2026-12-08 06:04 UTC: `graph connector CREATED {"sent":10,"accepted":10,"rejected":0,"success":true}` | Admin screenshot of the CONNECTED status is in the video (Teamwork Graph scene). |
 
 ## Do not use
 

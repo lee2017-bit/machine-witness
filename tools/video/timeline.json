@@ -28,6 +28,13 @@
       "label": "App UI in local preview mode \u00b7 demo data"
     },
     {
+      "id": "s3b",
+      "dur": 10,
+      "src": "match",
+      "text": "When a report lands where a machine logged a close call minutes earlier, the app links the two: two witnesses, one hazard.",
+      "label": "App UI in local preview mode \u00b7 demo data"
+    },
+    {
       "id": "s4",
       "dur": 20,
       "src": "scan",
@@ -40,6 +47,12 @@
       "src": "verify",
       "text": "Then the part nobody does: checking the fix. Fourteen days after a corrective action, an exact rate test decides. The dock traffic lights cut close calls by about ninety percent, so that work item closed itself. The repainted crossing barely moved the rate, so it reopened and asks for a different fix.",
       "label": "App UI in local preview mode \u00b7 demo data"
+    },
+    {
+      "id": "s5b",
+      "dur": 17,
+      "src": "study",
+      "text": "We tested that check itself, on three hundred thousand simulated fixes. Our first rule closed fixes that changed nothing up to eight percent of the time, so we tightened it. Now it is at most three and a half percent."
     },
     {
       "id": "s6",
@@ -55,10 +68,16 @@
       "text": "On Monday, the Rovo agent writes the toolbox talk from the same numbers, and only those numbers. The same tools are available to any agent through the Atlassian MCP server."
     },
     {
+      "id": "s7b",
+      "dur": 15,
+      "src": "graph",
+      "text": "A Teamwork Graph connector sends every zone's close-call log to Teamwork Graph, so Rovo Search and Chat can find it. The machines' testimony becomes company knowledge."
+    },
+    {
       "id": "s8",
-      "dur": 18,
+      "dur": 22,
       "src": "arch",
-      "text": "Dashboards show you a problem. Jira is where someone owns it, fixes it, and gets told when the fix didn't work. Machine Witness runs entirely on Atlassian Forge, so the data never leaves your site."
+      "text": "Dashboards show you a problem. Jira is where someone owns it, fixes it, and gets told when the fix didn't work. As machines take on more of the floor, Machine Witness keeps the site's safety memory. It runs entirely on Atlassian Forge, so the data never leaves Atlassian."
     }
   ],
   "voice": {

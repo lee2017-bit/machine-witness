@@ -14,9 +14,9 @@ async function scene(b, name, opts, fn) {
   fs.rmSync('clips/tmp-' + name, { recursive: true, force: true });
   console.log('recorded', name);
 }
-async function openRadar(p, q = '?preview') {
+async function openRadar(p, q = '?preview', zoom = '1.3') {
   await p.goto(URL + q, { waitUntil: 'networkidle' });
-  await p.evaluate(() => { document.documentElement.style.zoom = '1.3'; try { localStorage.setItem('nmr-how-dismissed', '1'); } catch {} });
+  await p.evaluate((z) => { document.documentElement.style.zoom = z; try { localStorage.setItem('nmr-how-dismissed', '1'); } catch {} }, zoom);
   const close = p.getByRole('button', { name: 'Hide how it works' });
   if (await close.count()) await close.click();
   await wait(p, 400);
@@ -26,8 +26,10 @@ async function openRadar(p, q = '?preview') {
   const only = process.argv[2];
   const run = (n) => !only || only.split(',').includes(n);
   if (run('s2-live')) await scene(b, 's2-live', {}, async (p) => {
-    await openRadar(p);
+    await openRadar(p, '?preview', '1.6');
     await p.getByRole('button', { name: 'Simulate shift' }).click();
+    // Bring the sensor floor and the witness log into view.
+    await p.evaluate(() => document.querySelector('.console').scrollIntoView({ block: 'start' }));
     await wait(p, 24000);
   });
   if (run('s3-portal')) await scene(b, 's3-portal', { viewport: { width: 430, height: 900 } }, async (p) => {

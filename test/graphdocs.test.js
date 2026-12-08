@@ -55,7 +55,8 @@ test('person report notes never leave the app; matches are described instead', (
     for (const n of notes) assert.ok(!text.includes(n), `note leaked into ${d.id}`);
   }
   const all = docs.map((d) => d['atlassian:document'].content.text).join('\n');
-  assert.match(all, /person report \(note kept in the app\); matches /);
+  assert.match(all, /person report \(note kept in the app\); matches [A-Z]{2,3}-\d\d /, 'device ids keep their case');
+  assert.match(all, /\(1 of them matches a machine event\)|\(\d+ of them match a machine event\)/);
 });
 
 test('logs are newest first, capped, and the corrective action is included', () => {
