@@ -4,6 +4,13 @@
 import { zoneById } from './plant.js';
 import { zoneStats, newHotspotCandidates, effectivenessFor, HOTSPOT_RULES, DAY } from './hotspots.js';
 import { VERDICT } from './stats.js';
+import { matchReports, describeMatch } from './corroborate.js';
+
+function withMatch(e, matches) {
+  if (e.source !== 'human') return e;
+  const m = matches.get(e.id);
+  return m ? { ...e, match: m, matchText: describeMatch(m) } : e;
+}
 
 export function isFinalVerdict(v) {
   return v === VERDICT.EFFECTIVE || v === VERDICT.NOT_EFFECTIVE;
@@ -33,13 +40,17 @@ export function withLiveVerdict(h, events, plant, now) {
 export function buildDashboard({ plant, events, hotspots, config, now }) {
   const stats = zoneStats(events, plant.zones, now);
   const recent = events.filter((e) => e.ts >= now - stats.windowDays * DAY && e.ts <= now);
+  const matches = matchReports(events.filter((e) => e.ts >= now - (stats.windowDays + 1) * DAY && e.ts <= now));
   return {
     now,
     config,
     plant,
     stats,
-    events: recent.map((e) => ({ id: e.id, ts: e.ts, zoneId: e.zoneId, x: e.x, y: e.y, source: e.source, type: e.type, severity: e.severity })),
-    latest: [...recent].sort((a, b) => b.ts - a.ts).slice(0, 12),
+    events: recent.map((e) => {
+      const m = e.source === 'human' ? matches.get(e.id) : null;
+      return { id: e.id, ts: e.ts, zoneId: e.zoneId, x: e.x, y: e.y, source: e.source, type: e.type, severity: e.severity, ...(m ? { matchId: m.eventId } : {}) };
+    }),
+    latest: [...recent].sort((a, b) => b.ts - a.ts).slice(0, 12).map((e) => withMatch(e, matches)),
     hotspots: hotspots.map((h) => withLiveVerdict(h, events, plant, now)).sort((a, b) => b.createdTs - a.createdTs),
   };
 }
@@ -64,7 +75,12 @@ export function buildHotspotDetail({ plant, hotspot, events, now }) {
     days.push({ day: -d, machine, human });
   }
   const live = hotspot.actionTs ? effectivenessFor(zoneEvents, zone, hotspot.actionTs, now) : null;
-  const reports = zoneEvents.filter((e) => e.source === 'human' && e.note).sort((a, b) => b.ts - a.ts).slice(0, 5);
+  const matches = matchReports(events.filter((e) => e.ts >= now - 46 * DAY && e.ts <= now));
+  const reports = zoneEvents
+    .filter((e) => e.source === 'human' && e.note)
+    .sort((a, b) => b.ts - a.ts)
+    .slice(0, 5)
+    .map((e) => withMatch(e, matches));
   const recent = zoneEvents
     .filter((e) => e.ts >= now - 30 * DAY && e.ts <= now)
     .map((e) => ({ id: e.id, ts: e.ts, zoneId: e.zoneId, x: e.x, y: e.y, source: e.source, severity: e.severity }));
@@ -80,12 +96,14 @@ export function buildSafetyBrief(d) {
     ratePer100h: z.ratePer100h,
     vsSiteMedian: z.vsSite,
     hotspot: z.isHotspot,
+    personReportsMatchingAMachineEvent: z.corroborated,
   }));
   const underReported = d.stats.zones
     .filter((z) => z.machine >= 5 && z.reportingGap >= 5)
     .map((z) => `${z.zoneId} ${z.zoneName}: machines logged ${z.machine}, people reported ${z.human}`);
   const hotspots = d.hotspots.map(hotspotSummary);
-  return { site: d.plant.name, windowDays: d.stats.windowDays, siteMedianPer100h: d.stats.siteMedianPer100h, topZones, underReported, hotspots };
+  const corroboration = `${d.stats.corroborated} of ${d.stats.humanReports} person reports match a machine event (same spot, shortly before the report)`;
+  return { site: d.plant.name, windowDays: d.stats.windowDays, siteMedianPer100h: d.stats.siteMedianPer100h, topZones, underReported, corroboration, hotspots };
 }
 
 export function hotspotSummary(h) {
@@ -107,18 +125,25 @@ export function findZone(plant, query) {
 }
 
 export function buildZoneHistory({ plant, zone, events, days, now }) {
+  // events: all zones, because a machine just across a zone boundary can match a report.
   const n = Math.max(1, Math.min(60, Number(days) || 30));
+  const matches = matchReports(events.filter((e) => e.ts >= now - (n + 1) * DAY && e.ts <= now));
   const inWindow = events.filter((e) => e.zoneId === zone.id && e.ts >= now - n * DAY && e.ts <= now);
   const byType = {};
   for (const e of inWindow) byType[e.type] = (byType[e.type] || 0) + 1;
+  const human = inWindow.filter((e) => e.source === 'human');
   return {
     zone: `${zone.id} ${zone.name}`,
     days: n,
     total: inWindow.length,
-    machine: inWindow.filter((e) => e.source === 'machine').length,
-    human: inWindow.filter((e) => e.source === 'human').length,
+    machine: inWindow.length - human.length,
+    human: human.length,
+    personReportsMatchingAMachineEvent: human.filter((e) => matches.has(e.id)).length,
     severe: inWindow.filter((e) => e.severity >= 3).length,
     byType,
-    recentReports: inWindow.filter((e) => e.note).slice(-3).map((e) => e.note),
+    recentReports: human
+      .filter((e) => e.note)
+      .slice(-3)
+      .map((e) => (matches.has(e.id) ? `${e.note} (${describeMatch(matches.get(e.id))})` : e.note)),
   };
 }

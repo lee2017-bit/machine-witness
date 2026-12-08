@@ -65,6 +65,7 @@ export default function HotspotPanel() {
             {d.reports.map((r) => (
               <li key={r.id}>
                 “{r.note}” <span className="muted small">{timeAgo(r.ts, now)}</span>
+                {r.matchText ? <span className="match small">✓ {r.matchText}</span> : null}
               </li>
             ))}
           </ul>

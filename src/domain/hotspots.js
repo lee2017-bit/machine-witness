@@ -1,5 +1,6 @@
 // Zone statistics and hotspot detection over a rolling window.
 import { assessEffectiveness, DEFAULTS as STAT_DEFAULTS } from './stats.js';
+import { matchReports } from './corroborate.js';
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -23,13 +24,18 @@ function median(xs) {
  */
 export function zoneStats(events, zones, now, rules = HOTSPOT_RULES) {
   const from = now - rules.windowDays * DAY;
-  const byZone = new Map(zones.map((z) => [z.id, { machine: 0, human: 0, severe: 0, weekly: [0, 0, 0, 0] }]));
+  const byZone = new Map(zones.map((z) => [z.id, { machine: 0, human: 0, matched: 0, severe: 0, weekly: [0, 0, 0, 0] }]));
+  // Machine events from a little before the window can still match a report inside it.
+  const matches = matchReports(events.filter((e) => e.ts >= from - DAY && e.ts <= now));
   for (const e of events) {
     if (e.ts < from || e.ts > now) continue;
     const s = byZone.get(e.zoneId);
     if (!s) continue;
     if (e.source === 'machine') s.machine++;
-    else s.human++;
+    else {
+      s.human++;
+      if (matches.has(e.id)) s.matched++;
+    }
     if (e.severity >= 3) s.severe++;
     const weeksAgo = Math.floor((now - e.ts) / (7 * DAY));
     if (weeksAgo < 4) s.weekly[3 - weeksAgo]++;
@@ -43,6 +49,8 @@ export function zoneStats(events, zones, now, rules = HOTSPOT_RULES) {
       zoneName: z.name,
       machine: s.machine,
       human: s.human,
+      // Person reports that match a machine event: the two sources agree.
+      corroborated: s.matched,
       total,
       severe: s.severe,
       weekly: s.weekly,
@@ -57,7 +65,9 @@ export function zoneStats(events, zones, now, rules = HOTSPOT_RULES) {
     r.isHotspot = r.total >= rules.minEvents && siteMedian > 0 && r.ratePer100h >= rules.rateMultiple * siteMedian;
   }
   rows.sort((a, b) => b.ratePer100h - a.ratePer100h);
-  return { siteMedianPer100h: Math.round(siteMedian * 100) / 100, zones: rows, windowDays: rules.windowDays };
+  const humanReports = rows.reduce((n, r) => n + r.human, 0);
+  const corroborated = rows.reduce((n, r) => n + r.corroborated, 0);
+  return { siteMedianPer100h: Math.round(siteMedian * 100) / 100, zones: rows, windowDays: rules.windowDays, humanReports, corroborated };
 }
 
 /** Zones that qualify as hotspots and have no hotspot already open or being verified. */

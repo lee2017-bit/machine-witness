@@ -79,6 +79,7 @@ export default function Floorplan({ plant, zoneStats, events, freshIds, highligh
       {RACKS.map(([x, y, w, h], i) => (
         <rect key={i} x={x} y={y} width={w} height={h} className="fp-rack" />
       ))}
+      {sensor ? <MatchLinks events={events} highlightZone={highlightZone} /> : null}
       {(events || []).map((e) => {
         const fresh = freshIds && freshIds.has(e.id);
         const r = e.severity >= 3 ? 0.42 : 0.3;
@@ -117,11 +118,26 @@ export default function Floorplan({ plant, zoneStats, events, freshIds, highligh
   );
 }
 
+// Dotted line from a person's report to the machine event it matches.
+function MatchLinks({ events, highlightZone }) {
+  const byId = new Map((events || []).map((e) => [e.id, e]));
+  return (
+    <g className="fp-links" aria-hidden="true">
+      {(events || []).map((e) => {
+        const m = e.matchId && byId.get(e.matchId);
+        if (!m || (highlightZone && highlightZone !== e.zoneId)) return null;
+        return <line key={`k-${e.id}`} x1={e.x} y1={e.y} x2={m.x} y2={m.y} />;
+      })}
+    </g>
+  );
+}
+
 export function Legend({ dark }) {
   return (
     <div className={`legend${dark ? ' legend-dark' : ''}`} aria-hidden="true">
       <span><svg viewBox="-1 -1 2 2"><circle r="0.6" className="lg-machine" /></svg>Machine-logged</span>
       <span><svg viewBox="-1 -1 2 2"><rect x="-0.5" y="-0.5" width="1" height="1" transform="rotate(45)" className="lg-human" /></svg>Reported by a person</span>
+      {dark ? <span><svg viewBox="-1 -1 2 2"><line x1="-0.9" y1="0.6" x2="0.9" y2="-0.6" className="lg-link" /></svg>Report matches a machine</span> : null}
       <span><i className="sw tone-warm" />1.5x site rate</span>
       <span><i className="sw tone-hot" />Hotspot (2x and 8+)</span>
     </div>

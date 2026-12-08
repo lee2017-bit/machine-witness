@@ -245,7 +245,7 @@ function WitnessGap({ data, onOpenHotspots }) {
         </div>
         <p className="gap-foot">
           {ratio != null ? <>Machines logged <b>{ratio}</b> for every one a person reported. </> : null}
-          Site median {data.stats.siteMedianPer100h} close calls per 100 exposure hours.
+          {human ? <><b>{data.stats.corroborated}</b> of {human} person reports match a machine event at the same spot.</> : null}
         </p>
       </div>
       <div className="gap-flow" aria-label="Corrective actions">
@@ -300,6 +300,7 @@ function RadarTab({ data, freshIds }) {
                     <i className={`mk ${e.source}`} aria-hidden="true" />
                     {label(e)}
                     {e.note ? <span className="log-note">“{e.note}”</span> : null}
+                    {e.matchText ? <span className="log-match">✓ {e.matchText}</span> : null}
                   </span>
                 </li>
               ))}
@@ -313,7 +314,7 @@ function RadarTab({ data, freshIds }) {
       <section className="card ledger-card">
         <div className="card-head">
           <h2>Who saw it, zone by zone</h2>
-          <span className="muted">highest rate per 100 exposure hours first</span>
+          <span className="muted">highest rate per 100 exposure hours first · site median {data.stats.siteMedianPer100h}</span>
         </div>
         <ZoneLedger zones={zones} focus={focus} setFocus={setFocus} />
       </section>
@@ -331,7 +332,7 @@ function ZoneLedger({ zones, focus, setFocus }) {
       <div className="ledger-row ledger-th" role="row">
         <span role="columnheader" className="th-machine">Logged by machines</span>
         <span role="columnheader" className="th-zone">Zone</span>
-        <span role="columnheader" className="th-person">Reported by people</span>
+        <span role="columnheader" className="th-person">Reported by people <span className="muted">(✓ matches a machine)</span></span>
         <span role="columnheader" className="num">Rate · vs site</span>
       </div>
       {zones.map((z) => {
@@ -356,6 +357,7 @@ function ZoneLedger({ zones, focus, setFocus }) {
             <span role="cell" className="lg-side lg-right">
               {z.human ? <i className="seg-person" style={{ width: pct(z.human) }} /> : null}
               <span className={`lg-n${gap ? ' gap' : ''}`}>{z.human}</span>
+              {z.corroborated ? <span className="lg-match" title={`${z.corroborated} of ${z.human} match a machine event`}>✓{z.corroborated}</span> : null}
             </span>
             <span role="cell" className="num lg-rate">
               {z.ratePer100h} · {z.vsSite != null ? `${z.vsSite}x` : '–'}

@@ -56,6 +56,7 @@ export function hotspotDescription(zone, stats, windowDays) {
       ),
       bullets([
         `Machines logged ${stats.machine} close calls; people reported ${stats.human}.`,
+        ...(stats.human ? [`Person reports that match a machine event (same spot, shortly before): ${stats.corroborated || 0} of ${stats.human}.`] : []),
         `Rate: ${stats.ratePer100h} per 100 exposure hours (${stats.vsSite}x the site median).`,
         `Severe (under 0.8 m or protective stop): ${stats.severe}.`,
       ]),

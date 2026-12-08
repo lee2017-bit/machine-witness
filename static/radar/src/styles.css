@@ -145,6 +145,7 @@ code, pre { font-family: var(--ds-font-family-code, ui-monospace, SFMono-Regular
 .log-time { color: var(--k-subtle); }
 .log-zone { font-weight: 700; color: var(--k-text); }
 .log-what { color: var(--k-text); }
+.log-match { display: block; color: #7ee2b8; font-size: 11px; }
 .log-note { display: block; color: var(--k-subtle); font-style: italic; font-family: var(--ds-font-family-body, sans-serif); }
 .mk { display: inline-block; width: 8px; height: 8px; margin-right: 6px; vertical-align: 0; }
 .mk.machine { background: var(--k-machine); border-radius: 50%; }
@@ -165,6 +166,7 @@ code, pre { font-family: var(--ds-font-family-code, ui-monospace, SFMono-Regular
 .lg-n { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 20px; }
 .lg-left .lg-n { text-align: right; }
 .lg-n.gap { color: var(--c-danger); font-weight: 700; }
+.lg-match { font-size: 11px; color: var(--c-success); font-weight: 600; }
 .lg-zone { display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; white-space: nowrap; }
 .lg-zone .zname { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .lg-zone .lozenge { margin-left: 4px; flex: none; }
@@ -210,6 +212,8 @@ code, pre { font-family: var(--ds-font-family-code, ui-monospace, SFMono-Regular
 .sensor .fp-ev.human rect { fill: var(--k-person); }
 .sensor .fp-ev .fp-halo { fill: var(--k-machine) !important; opacity: 0.18; stroke: none !important; }
 .sensor .fp-pulse { stroke: var(--k-warm) !important; }
+.fp-links line { stroke: #7ee2b8; stroke-width: 0.09; stroke-dasharray: 0.25 0.18; opacity: 0.9; }
+.lg-link { stroke: #7ee2b8; stroke-width: 0.25; stroke-dasharray: 0.4 0.25; }
 .fp-scale path { fill: none; stroke: var(--k-subtle); stroke-width: 0.08; }
 .fp-scale text { font-size: 0.8px; fill: var(--k-subtle); text-anchor: middle; font-family: var(--ds-font-family-code, ui-monospace, monospace); }
 @keyframes pulse { from { transform: scale(0.3); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
@@ -289,6 +293,7 @@ details summary { cursor: pointer; color: var(--c-link); margin: 4px 0 8px; }
 .panel-verdict p { margin: 6px 0; color: var(--c-subtle); }
 .panel-action { background: var(--c-sunken); border-radius: 6px; padding: 10px; }
 .panel-notes ul { margin: 4px 0 0; padding-left: 16px; color: var(--c-subtle); }
+.panel-notes .match { display: block; color: var(--c-success); }
 
 @media (max-width: 900px) {
   .report-grid, .console-grid, .gap-band { grid-template-columns: 1fr; }

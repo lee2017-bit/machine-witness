@@ -121,16 +121,17 @@ modules:
       function: action-brief
       actionVerb: GET
       description: Near-miss facts for the last 30 days - riskiest zones per 100
-        exposure hours, machine-logged vs people-reported close calls, hotspots
-        and fix verdicts. Call before writing any safety brief.
+        exposure hours, machine-logged vs people-reported close calls, how many
+        person reports match a machine event, hotspots and fix verdicts. Call
+        before writing any safety brief.
       inputs: {}
     - key: get-zone-history
       name: Get zone near-miss history
       function: action-zone
       actionVerb: GET
       description: Close calls in one zone (id such as B7, or part of its name) over N
-        days, split into machine-logged and people-reported, with severity and
-        recent worker notes.
+        days, split into machine-logged and people-reported, with severity,
+        recent worker notes and whether each matches a machine event.
       inputs:
         zone:
           title: Zone

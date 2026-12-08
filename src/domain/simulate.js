@@ -107,8 +107,49 @@ export function buildHistory(plant, now, seed = 7, days = 45) {
       }
     }
   }
+  echoReports(rows, plant, now, seed);
   rows.sort((a, b) => a.ts - b.ts);
   return rows;
+}
+
+// Share of person reports that describe a close call a machine also logged.
+function echoShare(zoneId) {
+  if (zoneId === 'B7') return 0.9; // the robot sees every one; the rare report confirms it
+  if (zoneId === 'A1') return 0.6;
+  return 0.4;
+}
+
+// Days-ago boundaries of every window the demo reports on: the 30-day window, the
+// before/after windows of both demo actions, and the windows used when the two demo
+// hotspots were raised. A report never moves across one of these.
+const ECHO_BOUNDARIES = [4, 6, 18, 20, 22, 30, 32, 34, 50, 52];
+const segmentOf = (daysAgo) => ECHO_BOUNDARIES.filter((b) => daysAgo > b).length;
+
+// Make some person reports describe a close call a machine logged: same spot, filed
+// 4 to 40 minutes after it. A report only moves within one window segment, so every
+// count, rate and before/after verdict the demo shows is unchanged.
+function echoReports(rows, plant, now, seed) {
+  const rand = mulberry32(seed + 1000);
+  const dayOf = (e) => Math.ceil((now - e.ts) / DAY);
+  const machineBySegment = new Map();
+  for (const e of rows) {
+    if (e.source !== 'machine') continue;
+    const k = `${e.zoneId}:${segmentOf(dayOf(e))}`;
+    if (!machineBySegment.has(k)) machineBySegment.set(k, []);
+    machineBySegment.get(k).push(e);
+  }
+  for (const e of rows) {
+    if (e.source !== 'human') continue;
+    const candidates = machineBySegment.get(`${e.zoneId}:${segmentOf(dayOf(e))}`);
+    if (!candidates || rand() >= echoShare(e.zoneId)) continue;
+    const m = candidates[Math.floor(rand() * candidates.length)];
+    const zone = plant.zones.find((z) => z.id === e.zoneId);
+    const ts = m.ts + Math.round((4 + rand() * 36) * 60 * 1000);
+    if (dayOf({ ts }) !== dayOf(m)) continue;
+    e.ts = ts;
+    e.x = clamp(m.x + (rand() - 0.5) * 3, zone.x + 0.2, zone.x + zone.w - 0.2);
+    e.y = clamp(m.y + (rand() - 0.5) * 3, zone.y + 0.2, zone.y + zone.h - 0.2);
+  }
 }
 
 function makeEvent(zone, ts, rand, id) {

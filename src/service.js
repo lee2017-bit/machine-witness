@@ -226,7 +226,7 @@ export async function zoneHistory({ zoneId, days = 30 }, now = Date.now()) {
   const plant = getPlant();
   const zone = findZone(plant, zoneId);
   if (!zone) return { error: `Unknown zone ${zoneId}. Zones: ${plant.zones.map((z) => `${z.id} ${z.name}`).join('; ')}` };
-  const events = await db.eventsSince(now - 60 * DAY, zone.id);
+  const events = await db.eventsSince(now - 62 * DAY);
   return buildZoneHistory({ plant, zone, events, days, now });
 }
 
