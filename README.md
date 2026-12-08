@@ -1,6 +1,8 @@
-# Near-Miss Radar
+# Machine Witness
 
-**Robots and forklifts already see the close calls nobody reports. Near-Miss Radar puts them in Jira, finds the hotspots, and proves whether the fix worked.**
+> Working title: "Near-Miss Radar". Renamed to Machine Witness on 2026-12-08 because another Codegeist 2026 entry uses that name; repository names keep the working title.
+
+**Robots and forklifts already see the close calls nobody reports. Machine Witness puts them in Jira, finds the hotspots, and proves whether the fix worked.**
 
 Atlassian Forge app for Jira · Codegeist 2026 · Apps for Specialized Industries (manufacturing and warehouse EHS)
 
@@ -19,7 +21,7 @@ Where people, forklifts and mobile robots share aisles, most close calls are nev
 2. **Shows the floor as it really is.** A Jira project page shows a live floor plan with every close call, zones tinted by rate per 100 exposure hours, and the gap between what machines logged and what people reported ("B7: machines 15, people 1").
 3. **Raises hotspots as Jira work items.** An hourly scan flags zones with 8+ close calls at 2x the site median and creates a work item with the evidence.
 4. **Verifies the fix.** Record the corrective action on the work item. After 14 days the app compares the before and after rates with an exact Poisson rate test, then closes the work item if the fix worked or reopens it if it did not, with the numbers in a comment.
-5. **Briefs the crew.** The Rovo agent "Near-Miss Safety Brief" writes Monday's toolbox talk from the same facts. The same tools are exposed through the Atlassian MCP server, with an open `SKILL.md` for third-party agents.
+5. **Briefs the crew.** The Rovo agent "Machine Witness Safety Brief" writes Monday's toolbox talk from the same facts. The same tools are exposed through the Atlassian MCP server, with an open `SKILL.md` for third-party agents.
 
 ## Forge modules
 
@@ -33,14 +35,14 @@ Where people, forklifts and mobile robots share aisles, most close calls are nev
 | `sql` (Forge SQL) | Events and hotspots |
 | `scheduledTrigger` | Hourly hotspot scan and fix verification |
 | Forge Realtime | New close calls appear on open radars immediately |
-| `rovo:agent` + 5 `action`s | Near-Miss Safety Brief agent |
+| `rovo:agent` + 5 `action`s | Machine Witness Safety Brief agent |
 | `rovo:mcp` | The read-only tools for MCP clients |
 
 The app has no egress and no external backend, and stores no personal data. A development-only operator web trigger (`ops`, enabled only when the encrypted `NMR_OPS_SECRET` variable is set) lets `tools/ops.py` run the same operations as the UI buttons for automated end-to-end checks.
 
 ## Try it without a robot
 
-1. Install the app and open **Near-Miss Radar** from a Jira space's top tabs (it may be under **More**).
+1. Install the app and open **Machine Witness** from a Jira space's top tabs (it may be under **More**).
 2. **Setup → Install demo site** loads a fictional site with 45 days of data and two earlier hotspot work items.
 3. **Run hotspot scan**: B7 becomes a new work item; A1's fix is verified and closed; C2's fix is reopened.
 4. **Simulate shift** streams live close calls onto the floor plan.
@@ -54,7 +56,7 @@ src/                    Backend: resolvers, web trigger, scan, Rovo actions
 src/domain/             Pure logic (tested): schema, stats, hotspots, engine, demo data
 static/radar/           Custom UI (React + Vite); runs standalone with ?preview
 prompts/                Rovo agent prompt
-skills/near-miss-radar/ Open SKILL.md for MCP clients
+skills/machine-witness/ Open SKILL.md for MCP clients
 tools/                  Signed event sender, operator client and ROS 2 TurtleBot3 bridge
 tools/video/            Rough-cut pipeline for the demo video (preview UI + ffmpeg)
 docs/EVENT_SCHEMA.md    Ingest contract

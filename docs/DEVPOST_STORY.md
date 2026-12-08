@@ -2,7 +2,7 @@
 
 I used to build digital twins and AGV operating logic for factories. Every site I worked with had the same blind spot: near misses between people, forklifts and mobile robots are the best early warning a safety team can get, and almost none of them are reported. Walking away is easier than filling in a form.
 
-Safety training still draws Heinrich's 1931 triangle: one serious injury, 29 minor ones, 300 incidents where nobody was hurt. The exact ratio is disputed and the original data is lost, but the shape is the point: the bottom layer is the largest and the least visible. Near-Miss Radar counts that layer, using machines that already see it.
+Safety training still draws Heinrich's 1931 triangle: one serious injury, 29 minor ones, 300 incidents where nobody was hurt. The exact ratio is disputed and the original data is lost, but the shape is the point: the bottom layer is the largest and the least visible. Machine Witness counts that layer, using machines that already see it.
 
 The stakes are real. In 2022, 73 U.S. workers died in incidents where a forklift was the primary source (BLS Census of Fatal Occupational Injuries), and warehouse workers are injured at twice the private-industry rate: 4.4 versus 2.2 cases per 100 full-time workers in 2025 (BLS). Even injuries go under-reported: the UK Health and Safety Executive estimates that employers report only around half of the non-fatal injuries they are legally required to report. Close calls, where nobody was hurt, fall outside injury recordkeeping altogether. OSHA encourages employers to investigate close calls as well as injuries, and to offer anonymous reporting to reduce fear of reprisal.
 
@@ -16,7 +16,7 @@ Codegeist's theme, "build with context", fit exactly: the context is already bei
 2. **Shows the floor as it really is.** A Jira project page shows a live floor plan with every close call, zones ranked by rate per 100 exposure hours, and the gap between what machines logged and what people reported. In the demo: "B7 blind corner: machines 15, people 1".
 3. **Raises hotspots as Jira work items.** An hourly scan flags zones with 8+ close calls at twice the site median and creates a work item with the evidence. The work item gets an evidence panel: machine vs people counts, a 45-day trend and what workers said.
 4. **Verifies the fix.** Record the corrective action on the work item. After 14 days the app compares the before and after rates with an exact conditional Poisson test. If the drop is real and at least 30%, it closes the work item with the numbers; if not, it reopens it and asks for a different action. With too little data it says so instead of guessing.
-5. **Briefs the crew.** The Rovo agent "Near-Miss Safety Brief" writes Monday's toolbox talk from the same facts and quotes only numbers the app returned. The read-only tools are also exposed through the Atlassian MCP server, with an open `SKILL.md` for third-party agents.
+5. **Briefs the crew.** The Rovo agent "Machine Witness Safety Brief" writes Monday's toolbox talk from the same facts and quotes only numbers the app returned. The read-only tools are also exposed through the Atlassian MCP server, with an open `SKILL.md` for third-party agents.
 
 ## Who it is for
 

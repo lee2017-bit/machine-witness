@@ -1,15 +1,15 @@
 # YouTube upload
 
 - **File:** the final video I send (`near-miss-radar-final.mp4`).
-- **Title:** `Near-Miss Radar: close calls from robots and forklifts, verified in Jira (Codegeist 2026)`
+- **Title:** `Machine Witness: close calls from robots and forklifts, verified in Jira (Codegeist 2026)`
 - **Visibility:** Public (the rules require a public video).
 - **Audience:** "No, it's not made for kids".
-- **Subtitles (optional):** upload `docs/video/near-miss-radar.en.srt` as English captions. The video already has burned-in subtitles.
+- **Subtitles (optional):** upload `docs/video/machine-witness.en.srt` as English captions. The video already has burned-in subtitles.
 
 **Description:**
 
 ```
-Near-Miss Radar is an Atlassian Forge app for Jira. Robots and forklifts already detect the close calls nobody reports; the app collects them with anonymous worker reports, finds hotspot zones, raises Jira work items with the evidence, and checks every corrective action with a before/after rate test. A Rovo agent writes the toolbox talk from the same numbers.
+Machine Witness is an Atlassian Forge app for Jira. Robots and forklifts already detect the close calls nobody reports; the app collects them with anonymous worker reports, finds hotspot zones, raises Jira work items with the evidence, and checks every corrective action with a before/after rate test. A Rovo agent writes the toolbox talk from the same numbers.
 
 Built for Atlassian Codegeist 2026 (Apps for Specialized Industries).
 

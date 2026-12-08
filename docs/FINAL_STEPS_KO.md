@@ -47,7 +47,7 @@
 **준비**
 1. https://id.atlassian.com/manage-profile/account-preferences → **Language** → **English (US)**
 2. 레이더 화면을 엽니다: https://one-atlas-gyfl.atlassian.net/jira/software/projects/SAFE/apps/e49ff9dc-a7eb-470d-9114-aaf14692d3d1/036ece6b-5ac7-4896-89a0-e367b314b2e6
-   - 안 열리면 SAFE 스페이스 상단 탭(또는 **More**)에서 **Near-Miss Radar**를 누르세요.
+   - 안 열리면 SAFE 스페이스 상단 탭(또는 **More**)에서 **Machine Witness**를 누르세요.
 3. **Setup** → **Install demo site**를 누르고 20초 기다립니다.
 4. Chrome 전체 화면(F11), 확대 110%로 맞춥니다.
 5. 녹화 도구를 켭니다. Windows는 Win+Alt+R, Mac은 Cmd+Shift+5입니다.

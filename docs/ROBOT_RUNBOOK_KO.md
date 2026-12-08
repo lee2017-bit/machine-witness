@@ -1,6 +1,6 @@
 # 로봇 연동·촬영 실행 가이드 (집 PC, 12월 초)
 
-목표: TurtleBot3가 "사람(또는 골판지 벽)" 앞에서 멈추면, 몇 초 안에 Jira의 Near-Miss Radar 평면도 B7 구역에 점이 깜빡이는 장면을 찍는다.
+목표: TurtleBot3가 "사람(또는 골판지 벽)" 앞에서 멈추면, 몇 초 안에 Jira의 Machine Witness 평면도 B7 구역에 점이 깜빡이는 장면을 찍는다.
 
 로봇 쪽 코드는 표준 라이브러리만 쓰는 Python 파일 2개(`tools/robot_bridge/nmr_core.py`, `nmr_bridge.py`)이고, TwinPulse 코드와는 독립적이다.
 
@@ -9,7 +9,7 @@
 - [ ] ROS 2(Humble 등)와 TurtleBot3 bringup이 평소처럼 동작 (`ros2 topic list`에 `/scan`, `/odom`, `/cmd_vel`가 보임)
 - [ ] PC 시계가 정확할 것 (Windows: 설정 → 시간 → 지금 동기화). 서명 유효 시간이 5분이라 시계가 틀리면 401이 난다.
 - [ ] 골판지로 만든 "랙 코너" 세트, 휴대폰 삼각대
-- [ ] 브라우저에 데모 사이트 Near-Miss Radar 화면 열어 두기
+- [ ] 브라우저에 데모 사이트 Machine Witness 화면 열어 두기
 
 ## 1. 저장소 받기 (PC)
 ```bash
@@ -19,7 +19,7 @@ python3 -m unittest -v test_nmr_core   # 4개 통과 확인 (Node.js가 없으�
 ```
 
 ## 2. 수신 주소와 서명 키 가져오기
-1. 데모 사이트 Near-Miss Radar → **Setup** 탭 → **Connect machines** 카드
+1. 데모 사이트 Machine Witness → **Setup** 탭 → **Connect machines** 카드
 2. **Ingest URL**을 복사하고, **Reveal**을 눌러 **Signing secret**을 복사
 3. 로봇 브리지를 돌릴 터미널에서:
 ```bash

@@ -22,7 +22,7 @@
 1. https://marketplace.atlassian.com/manage/apps/create 에 접속하세요.
    - 파트너 프로필(Jaewon Lee)을 만든 Atlassian 계정으로 로그인합니다.
 2. 앱 종류를 묻는다면 **Cloud** 또는 **Forge app**을 고르세요.
-3. 앱 목록이 나오면 **Near-Miss Radar (앱 ID `0c80765f-…`)**를 고르세요.
+3. 앱 목록이 나오면 **Machine Witness (앱 ID `0c80765f-…`)**를 고르세요.
    - 같은 이름의 앱이 두 개 보입니다. **ID 앞자리로 꼭 확인하세요.**
    - 목록에 없으면 멈추고 화면을 캡처해 보내 주세요. 개발자 콘솔의 공유 설정을 제가 다시 확인하겠습니다.
 4. **Marketplace Partner Agreement**가 나오면 직접 읽고 동의하세요.
@@ -35,7 +35,7 @@
 
 | 칸 | 넣을 값 |
 |---|---|
-| App name | `Near-Miss Radar` |
+| App name | `Machine Witness` |
 | Tagline | 문서의 Tagline 회색 상자 |
 | Summary | 문서의 Summary 회색 상자 |
 | Pricing / Payment model | **Free** |

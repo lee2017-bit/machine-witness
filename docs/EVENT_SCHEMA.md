@@ -35,7 +35,7 @@ Responses are fixed (static web trigger): `202 accepted`, `400 rejected`, `401 u
 | `minDistanceM` | number | no | Closest distance measured |
 | `note` | string | human only | Max 500 characters |
 
-Not accepted, by design: names, badge or employee IDs, images, video, injury or health data. Near-Miss Radar measures exposure to close calls; it is not an injury register and not a functional safety system.
+Not accepted, by design: names, badge or employee IDs, images, video, injury or health data. Machine Witness measures exposure to close calls; it is not an injury register and not a functional safety system.
 
 ## Adapters
 

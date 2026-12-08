@@ -14,7 +14,7 @@ node cards.cjs          # cards/*.png (stat card, placeholders, architecture)
 # 3. narration (OpenAI text-to-speech, needs OPENAI_API_KEY; paid)
 python3 tts.py          # audio/<segment>.wav
 # 4. build
-python3 build.py        # roughcut-voice-subs.mp4 (upload this), roughcut-voice.mp4, near-miss-radar.en.srt
+python3 build.py        # roughcut-voice-subs.mp4 (upload this), roughcut-voice.mp4, machine-witness.en.srt
 ```
 
 `timeline.json` holds the narration and the length of every segment; edit it, rerun `build.py`, and copy the new SRT to `docs/video/`. Placeholder segments (robot, Rovo) are marked on screen and must be replaced with real footage. Generated media is not committed.

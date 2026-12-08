@@ -134,7 +134,7 @@ def srt():
             dt = span * len(c) / total
             lines.append(f"{i}\n{ts(t)} --> {ts(t + dt - 0.05)}\n{wrap2(c)}\n"); i += 1; t += dt
         t0 += seg['dur']
-    open('near-miss-radar.en.srt', 'w').write('\n'.join(lines))
+    open('machine-witness.en.srt', 'w').write('\n'.join(lines))
     print('srt cues', i - 1, 'total', t0, 's')
 
 def narration():
@@ -161,7 +161,7 @@ if __name__ == '__main__':
     open('seg/list.txt', 'w').write(''.join(f"file '{s['id']}.mp4'\n" for s in T['segments']))
     run(['-f', 'concat', '-safe', '0', '-i', 'seg/list.txt', '-c', 'copy', 'roughcut-nosubs.mp4'])
     style = "Fontname=Inter,Fontsize=13,PrimaryColour=&H00FFFFFF,BackColour=&H99000000,BorderStyle=4,Outline=0,Shadow=0,MarginV=22"
-    run(['-i', 'roughcut-nosubs.mp4', '-i', 'narration.wav', '-map', '0:v', '-map', '1:a', '-vf', f"subtitles=near-miss-radar.en.srt:force_style='{style}'",
+    run(['-i', 'roughcut-nosubs.mp4', '-i', 'narration.wav', '-map', '0:v', '-map', '1:a', '-vf', f"subtitles=machine-witness.en.srt:force_style='{style}'",
          '-r', str(FPS), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '22', '-pix_fmt', 'yuv420p', '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-ar', '48000', '-c:a', 'aac', '-b:a', '160k', '-shortest', 'roughcut-voice-subs.mp4'])
     run(['-i', 'roughcut-nosubs.mp4', '-i', 'narration.wav', '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-ar', '48000', '-c:a', 'aac', '-b:a', '160k', '-shortest', 'roughcut-voice.mp4'])
     print('done')

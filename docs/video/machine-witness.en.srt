@@ -30,26 +30,26 @@ blind corner last month.
 People reported one.
 
 8
-00:00:23,500 --> 00:00:25,708
+00:00:23,500 --> 00:00:25,514
 The machines already notice.
 
 9
-00:00:25,758 --> 00:00:30,223
+00:00:25,564 --> 00:00:29,642
 This is my TurtleBot3, and
 its LiDAR sees people's feet.
 
 10
-00:00:30,273 --> 00:00:35,464
+00:00:29,692 --> 00:00:34,434
 When feet come too close, the
 robot bridge logs a protective stop
 
 11
-00:00:35,514 --> 00:00:40,625
-and sends Near-Miss Radar, a Forge
+00:00:34,484 --> 00:00:39,151
+and sends Machine Witness, a Forge
 app for Jira, a signed event.
 
 12
-00:00:40,675 --> 00:00:43,850
+00:00:39,201 --> 00:00:42,100
 It lands on the floor plan in real time.
 
 13
@@ -135,19 +135,19 @@ The same tools are available to any
 agent through the Atlassian MCP server.
 
 30
-00:02:13,500 --> 00:02:15,909
+00:02:13,500 --> 00:02:15,538
 Dashboards show you a problem.
 
 31
-00:02:15,959 --> 00:02:22,465
+00:02:15,588 --> 00:02:21,105
 Jira is where someone owns it, fixes it,
 and gets told when the fix didn't work.
 
 32
-00:02:22,515 --> 00:02:26,481
-Near-Miss Radar runs
+00:02:21,155 --> 00:02:24,514
+Machine Witness runs
 entirely on Atlassian Forge,
 
 33
-00:02:26,531 --> 00:02:29,350
+00:02:24,564 --> 00:02:26,950
 so the data never leaves your site.

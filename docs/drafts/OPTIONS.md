@@ -17,7 +17,7 @@ Then continue with "On this site, robots and forklifts flagged fifteen close cal
 
 **Devpost, extra paragraph after the first one in "Inspiration":**
 
-> Safety training still draws Heinrich's 1931 triangle: one serious injury, 29 minor ones, 300 incidents where nobody was hurt. The exact ratio is disputed and the original data is lost, but the shape is the point: the bottom layer is the largest and the least visible. Near-Miss Radar counts that layer, using machines that already see it.
+> Safety training still draws Heinrich's 1931 triangle: one serious injury, 29 minor ones, 300 incidents where nobody was hurt. The exact ratio is disputed and the original data is lost, but the shape is the point: the bottom layer is the largest and the least visible. Machine Witness counts that layer, using machines that already see it.
 
 **Risk:** safety professionals know the ratio is contested. The wording above never claims the ratio is true, only that the bottom layer is large and uncounted.
 
@@ -25,7 +25,7 @@ Then continue with "On this site, robots and forklifts flagged fifteen close cal
 
 > **Why Jira and not another dashboard.** Safety dashboards show you a problem; Jira is where someone owns it, fixes it, and gets told when the fix didn't work. The verdict changes the work item's status, the history is an audit trail for ISO 45001's effectiveness review, workers report for free on the Jira Service Management portal (customers need no licence), and because the app runs on Atlassian, no new vendor ever holds the data.
 
-Video version (could replace the 2:45 closing line, 15 s): "Dashboards show you a problem. Jira is where someone owns it, fixes it, and gets told when the fix didn't work. Near-Miss Radar runs entirely on Atlassian Forge, so the data never leaves your site."
+Video version (could replace the 2:45 closing line, 15 s): "Dashboards show you a problem. Jira is where someone owns it, fixes it, and gets told when the fix didn't work. Machine Witness runs entirely on Atlassian Forge, so the data never leaves your site."
 
 ## C. Two UI fixes before filming (branch `polish/before-filming`)
 

@@ -1,4 +1,4 @@
-# Marketplace listing: Near-Miss Radar
+# Marketplace listing: Machine Witness
 
 Copy for the Atlassian Marketplace listing of the **Marketplace app** (Forge app ID `0c80765f-e81c-4673-941e-bf4e06625c19`, branch `marketplace`).
 Do **not** submit the judge app (`e49ff9dc-…`): an app submitted for listing can no longer be shared through its installation link, and the judges install through that link.
@@ -9,7 +9,7 @@ Limits below come from Atlassian's listing principles (checked 2026-11-24). Char
 
 | Field | Value | Limit |
 |---|---|---|
-| App name | `Near-Miss Radar` | 60 (15 used). No "Atlassian", "plugin", "beta", "add-on", "app"; must not start with a product name |
+| App name | `Machine Witness` | 60 (15 used). No "Atlassian", "plugin", "beta", "add-on", "app"; must not start with a product name |
 | Partner | Jaewon Lee | |
 | Hosting | Cloud, Forge | |
 | Products | Jira (Jira Service Management features optional) | |
@@ -25,7 +25,7 @@ Turn robot and forklift close calls into Jira work items, find the hotspots, and
 **Summary** (250 max, 244 used)
 
 ```
-Near-Miss Radar collects close calls from mobile robots, forklift proximity systems and anonymous worker reports, maps them on your floor plan, raises hotspots as Jira work items and checks every corrective action with a before/after rate test.
+Machine Witness collects close calls from mobile robots, forklift proximity systems and anonymous worker reports, maps them on your floor plan, raises hotspots as Jira work items and checks every corrective action with a before/after rate test.
 ```
 
 ## Highlights (exactly three)
@@ -78,7 +78,7 @@ Images are in `docs/marketplace/`. Full screenshots are 1840 x 900, cropped vers
 ## More details (plain text, 962 characters; kept under the older 1000-character limit)
 
 ```
-Near misses are the earliest warning a safety team gets, and most are never reported. Near-Miss Radar brings the close calls your machines already detect into Jira, where work is assigned and tracked.
+Near misses are the earliest warning a safety team gets, and most are never reported. Machine Witness brings the close calls your machines already detect into Jira, where work is assigned and tracked.
 
 - Machine feeds: a signed web trigger accepts events from AMR fleet managers, forklift proximity tags and robot bridges.
 - Worker reports: a "Report a near miss" portal form with a tap-to-locate floor plan, open to anonymous users.
@@ -88,7 +88,7 @@ Near misses are the earliest warning a safety team gets, and most are never repo
 - Runs on Atlassian: Forge storage only, no external servers.
 
 Try it: Setup > Install demo site loads a fictional plant with 45 days of data.
-Near-Miss Radar never controls machines and is not a functional safety system.
+Machine Witness never controls machines and is not a functional safety system.
 ```
 
 ## Banner, logo, categories, keywords
@@ -142,4 +142,4 @@ Modules that need no extra scope: `jira:projectPage`, `jira:issueContext`, `jira
 ## Release notes for the first version
 
 - **Release summary** (80 max, 70 used): `First release: radar, hotspots, fix verification, portal reports, Rovo`
-- **Release notes:** `First public release of Near-Miss Radar for Jira Cloud.`
+- **Release notes:** `First public release of Machine Witness for Jira Cloud.`

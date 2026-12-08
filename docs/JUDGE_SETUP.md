@@ -1,4 +1,4 @@
-# Near-Miss Radar: setup for judges
+# Machine Witness: setup for judges
 
 Everything below works on a fresh Jira Cloud site with no robot, no sensors and no extra configuration. Total time: about 3 minutes.
 
@@ -20,7 +20,7 @@ The app runs entirely on Atlassian (no egress, no external backend).
 
 ## 2. Load the demo site (30 seconds)
 
-1. Open your project. In the space's top tabs, open **Near-Miss Radar** (it may be under **More**).
+1. Open your project. In the space's top tabs, open **Machine Witness** (it may be under **More**).
 2. Go to **Setup** and press **Install demo site**. Wait about 20 seconds.
 
 This loads a fictional assembly and distribution site with 45 days of close calls and creates two earlier hotspot work items in your project:
@@ -38,9 +38,9 @@ This loads a fictional assembly and distribution site with 45 days of close call
 
 ## 4. Optional: Rovo Safety Brief
 
-On a site with Rovo, press **Ask Safety Brief** on the radar page, or open Rovo chat and pick the **Near-Miss Safety Brief** agent. Try "Prepare Monday's toolbox talk from the last 30 days". The agent quotes only numbers returned by the app's actions.
+On a site with Rovo, press **Ask Safety Brief** on the radar page, or open Rovo chat and pick the **Machine Witness Safety Brief** agent. Try "Prepare Monday's toolbox talk from the last 30 days". The agent quotes only numbers returned by the app's actions.
 
-The same read-only tools are exposed through the Atlassian MCP server (`rovo:mcp`, server name "Near-Miss Radar"); `skills/near-miss-radar/SKILL.md` describes them for third-party agents.
+The same read-only tools are exposed through the Atlassian MCP server (`rovo:mcp`, server name "Machine Witness"); `skills/machine-witness/SKILL.md` describes them for third-party agents.
 
 ## 5. Optional: worker reports from the JSM portal
 
@@ -56,5 +56,5 @@ The same read-only tools are exposed through the Atlassian MCP server (`rovo:mcp
 ## Notes
 
 - Scans run hourly; right after **Install demo site** the hourly scan pauses for 2 hours so the first scan you press is the one you see.
-- **Install demo site** replaces existing Near-Miss Radar data (it never deletes Jira work items).
+- **Install demo site** replaces existing Machine Witness data (it never deletes Jira work items).
 - The app does not control machines and is not a functional safety system.

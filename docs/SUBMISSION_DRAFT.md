@@ -2,8 +2,8 @@
 
 > Final, 2026-12-05. Remaining **[TODO]** item: the Marketplace link, only if the listing is submitted. Every number below is listed with its source in `docs/SOURCES.md`.
 
-**Project name:** Near-Miss Radar
-**Tagline:** Robots and forklifts already see the close calls nobody reports. Near-Miss Radar puts them in Jira, finds the hotspots, and proves whether the fix worked.
+**Project name:** Machine Witness
+**Tagline:** Robots and forklifts already see the close calls nobody reports. Machine Witness puts them in Jira, finds the hotspots, and proves whether the fix worked.
 **Category:** Apps for Specialized Industries (manufacturing and warehouse EHS)
 **Bonus prize:** Best app with Atlassian MCP (default), or Best Marketplace published app if the listing is submitted
 
@@ -13,7 +13,7 @@
 
 I used to build digital twins and AGV operating logic for factories. Every site I worked with had the same blind spot: near misses between people, forklifts and mobile robots are the best early warning a safety team can get, and almost none of them are reported. Walking away is easier than filling in a form.
 
-Safety training still draws Heinrich's 1931 triangle: one serious injury, 29 minor ones, 300 incidents where nobody was hurt. The exact ratio is disputed and the original data is lost, but the shape is the point: the bottom layer is the largest and the least visible. Near-Miss Radar counts that layer, using machines that already see it.
+Safety training still draws Heinrich's 1931 triangle: one serious injury, 29 minor ones, 300 incidents where nobody was hurt. The exact ratio is disputed and the original data is lost, but the shape is the point: the bottom layer is the largest and the least visible. Machine Witness counts that layer, using machines that already see it.
 
 The stakes are real. In 2022, 73 U.S. workers died in incidents where a forklift was the primary source (BLS Census of Fatal Occupational Injuries), and warehouse workers are injured at twice the private-industry rate: 4.4 versus 2.2 cases per 100 full-time workers in 2025 (BLS). Even injuries go under-reported: the UK Health and Safety Executive estimates that employers report only around half of the non-fatal injuries they are legally required to report. Close calls, where nobody was hurt, fall outside injury recordkeeping altogether. OSHA encourages employers to investigate close calls as well as injuries, and to offer anonymous reporting to reduce fear of reprisal.
 
@@ -27,7 +27,7 @@ Codegeist's theme, "build with context", fit exactly: the context is already bei
 2. **Shows the floor as it really is.** A Jira project page shows a live floor plan with every close call, zones ranked by rate per 100 exposure hours, and the gap between what machines logged and what people reported. In the demo: "B7 blind corner: machines 15, people 1".
 3. **Raises hotspots as Jira work items.** An hourly scan flags zones with 8+ close calls at twice the site median and creates a work item with the evidence. The work item gets an evidence panel: machine vs people counts, a 45-day trend and what workers said.
 4. **Verifies the fix.** Record the corrective action on the work item. After 14 days the app compares the before and after rates with an exact conditional Poisson test. If the drop is real and at least 30%, it closes the work item with the numbers; if not, it reopens it and asks for a different action. With too little data it says so instead of guessing.
-5. **Briefs the crew.** The Rovo agent "Near-Miss Safety Brief" writes Monday's toolbox talk from the same facts and quotes only numbers the app returned. The read-only tools are also exposed through the Atlassian MCP server, with an open `SKILL.md` for third-party agents.
+5. **Briefs the crew.** The Rovo agent "Machine Witness Safety Brief" writes Monday's toolbox talk from the same facts and quotes only numbers the app returned. The read-only tools are also exposed through the Atlassian MCP server, with an open `SKILL.md` for third-party agents.
 
 ## Who it is for
 
@@ -73,17 +73,17 @@ Warehouses and plants that already run Jira or Jira Service Management, and the 
 
 ## How the project meets the technology requirement
 
-Near-Miss Radar is a Forge app (manifest and modules in `manifest.yml`) that integrates with Jira (project page, issue context panel, work item creation, comments, transitions, issue properties), Jira Service Management (customer portal panel, request types) and Rovo (agent, actions, MCP). It runs on Atlassian with no egress.
+Machine Witness is a Forge app (manifest and modules in `manifest.yml`) that integrates with Jira (project page, issue context panel, work item creation, comments, transitions, issue properties), Jira Service Management (customer portal panel, request types) and Rovo (agent, actions, MCP). It runs on Atlassian with no egress.
 
 ## Bonus prize write-up: Best Marketplace published app
 
-Near-Miss Radar is submitted to the Atlassian Marketplace as a free, Runs on Atlassian app (listing or review ticket link below). The listing is a separate Forge registration of the same code, because an app submitted for listing can no longer be shared through an installation link and judges install through that link.
+Machine Witness is submitted to the Atlassian Marketplace as a free, Runs on Atlassian app (listing or review ticket link below). The listing is a separate Forge registration of the same code, because an app submitted for listing can no longer be shared through an installation link and judges install through that link.
 
-The app also implements an agent and MCP tools, described here for completeness: `rovo:agent` "Near-Miss Safety Brief" with five actions (one write action, `record-corrective-action`, runs only on explicit request after checking the user can comment on the work item), and `rovo:mcp` exposing the four read-only actions with an open `SKILL.md`.
+The app also implements an agent and MCP tools, described here for completeness: `rovo:agent` "Machine Witness Safety Brief" with five actions (one write action, `record-corrective-action`, runs only on explicit request after checking the user can comment on the work item), and `rovo:mcp` exposing the four read-only actions with an open `SKILL.md`.
 
 ## Bonus prize write-up (use this instead if the Marketplace listing is not submitted): Best app with Atlassian MCP
 
-Near-Miss Radar's `rovo:mcp` module exposes four read-only actions as tools through the Atlassian MCP server: `get-safety-brief`, `get-zone-history`, `list-hotspots` and `check-action-effectiveness`. Any MCP client connected to a site with the app installed can ask "which zones are hotspots?" or "did the fix in SAFE-2 work?" and get the same numbers the Jira radar shows.
+Machine Witness's `rovo:mcp` module exposes four read-only actions as tools through the Atlassian MCP server: `get-safety-brief`, `get-zone-history`, `list-hotspots` and `check-action-effectiveness`. Any MCP client connected to a site with the app installed can ask "which zones are hotspots?" or "did the fix in SAFE-2 work?" and get the same numbers the Jira radar shows.
 
 An open skill file, https://github.com/lee2017-bit/near-miss-radar-docs/blob/main/SKILL.md, teaches third-party agents when and how to use the tools: a toolbox-talk playbook, a "did the fix work?" playbook, and rules (quote only returned numbers, never call a zone safe, never blame individuals). The same actions back the in-product Rovo agent, so Rovo and outside agents answer from one source of truth.
 

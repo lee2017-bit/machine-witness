@@ -1,8 +1,8 @@
-# Near-Miss Radar privacy policy
+# Machine Witness privacy policy
 
 Last updated: 2026-11-15
 
-Near-Miss Radar is a Forge app for Jira built by an independent developer. It runs entirely on Atlassian's Forge platform ("Runs on Atlassian"): it has no external servers and sends no data outside Atlassian.
+Machine Witness is a Forge app for Jira built by an independent developer. It runs entirely on Atlassian's Forge platform ("Runs on Atlassian"): it has no external servers and sends no data outside Atlassian.
 
 ## What the app stores
 
