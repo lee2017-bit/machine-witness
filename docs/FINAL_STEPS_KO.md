@@ -21,7 +21,7 @@
 ## ③ 개발자 콘솔에서 앱 이름 바꾸기 (2분)
 
 - https://developer.atlassian.com/console/myapps/ → 앱 ID가 `e49ff9dc`로 시작하는 앱 → 이름을 `Machine Witness`로 바꿉니다.
-- 지금은 관리자 화면에 옛 이름 "Near-Miss Radar"로 보입니다. 이름을 바꾸면 심사위원 설치 화면에도 새 이름이 나옵니다.
+- 완료 (2026-12-08): 두 앱 모두 Machine Witness로 바꿈.
 
 ## ④ 옛 YouTube 영상 정리
 
