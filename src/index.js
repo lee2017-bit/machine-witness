@@ -274,7 +274,7 @@ export async function actionListHotspots() {
 export async function actionCheckEffectiveness(payload) {
   if (!(await userCanSee(payload.workItem))) return { error: `Work item ${payload.workItem} was not found or you cannot view it.` };
   const d = await service.hotspotDetail({ issueKey: payload.workItem });
-  if (!d) return { error: `No Near-Miss Radar hotspot is linked to ${payload.workItem}.` };
+  if (!d) return { error: `No Machine Witness hotspot is linked to ${payload.workItem}.` };
   if (!d.live) return { workItem: payload.workItem, verdict: 'no_action_recorded', reason: 'No corrective action has been recorded yet.' };
   return { workItem: payload.workItem, zone: `${d.zone.id} ${d.zone.name}`, action: d.hotspot.actionText, ...d.live };
 }

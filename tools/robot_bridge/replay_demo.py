@@ -2,7 +2,7 @@
 
 Two feet walk into the TurtleBot3's front arc while it is commanded forward. The same
 ProtectiveStopDetector the ROS 2 node uses decides when that is a protective stop, and the
-event is signed and posted to the Near-Miss Radar web trigger exactly as the node would.
+event is signed and posted to the Machine Witness web trigger exactly as the node would.
 
 The LiDAR ranges are synthetic (generated here); everything after them is the production path.
 
@@ -63,7 +63,7 @@ def main() -> int:
                 print("dry run, not sent: " + json.dumps(ev), flush=True)
             else:
                 status = post_events(url, secret, [ev])
-                print(f"POST signed event (HMAC-SHA256) -> Near-Miss Radar web trigger: HTTP {status}", flush=True)
+                print(f"POST signed event (HMAC-SHA256) -> Machine Witness web trigger: HTTP {status}", flush=True)
             return 0
         time.sleep(0.05)
     print("no stop")

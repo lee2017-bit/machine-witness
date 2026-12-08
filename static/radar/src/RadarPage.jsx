@@ -56,13 +56,13 @@ export default function RadarPage({ context }) {
     };
   }, [load]);
 
-  if (error && !data) return <Banner tone="danger" title="Near-Miss Radar could not load">{error}</Banner>;
+  if (error && !data) return <Banner tone="danger" title="Machine Witness could not load">{error}</Banner>;
   if (!data) return <Skeleton />;
   if (data.elsewhere) {
     return (
       <div className="page">
-        <Empty title="Near-Miss Radar lives in another project">
-          This site's near-miss radar is set up in project {data.elsewhere.projectKey}. Open it there
+        <Empty title="Machine Witness lives in another project">
+          This site's Machine Witness radar is set up in project {data.elsewhere.projectKey}. Open it there
           {data.viewer && data.viewer.isAdmin ? ', or reinstall the demo site from this project to move it here.' : '.'}
         </Empty>
         {data.viewer && data.viewer.isAdmin ? <SetupTab siteUrl={context && context.siteUrl} zones={[]} onInstalled={() => load()} /> : null}
@@ -91,7 +91,7 @@ export default function RadarPage({ context }) {
       </nav>
       {!configured && tab !== 'setup' ? (
         <Empty title="No site data yet" action={<Button appearance="primary" onClick={() => setTab('setup')}>Open setup</Button>}>
-          Install the demo site to explore Near-Miss Radar with 45 days of realistic data, or connect your own AMR fleet and forklift sensors.
+          Install the demo site to explore Machine Witness with 45 days of realistic data, or connect your own AMR fleet and forklift sensors.
         </Empty>
       ) : null}
       {configured && tab === 'radar' ? <RadarTab data={data} freshIds={freshIds} /> : null}
@@ -152,13 +152,13 @@ function Header({ data, onNotice, reload, configured }) {
 
   async function ask() {
     const ok = await openRovo('Prepare Monday\'s toolbox talk from the last 30 days of near misses.');
-    if (!ok) onNotice({ tone: 'info', title: 'Rovo is not enabled on this site', body: 'The same facts are available on the Hotspots tab and through the Near-Miss Radar MCP tools.' });
+    if (!ok) onNotice({ tone: 'info', title: 'Rovo is not enabled on this site', body: 'The same facts are available on the Hotspots tab and through the Machine Witness MCP tools.' });
   }
 
   return (
     <header className="header">
       <div className="title">
-        <h1>Near-Miss Radar</h1>
+        <h1>Machine Witness</h1>
         <p>{data.plant.name} · last {data.stats.windowDays} days</p>
       </div>
       {configured ? (
@@ -190,7 +190,7 @@ function Header({ data, onNotice, reload, configured }) {
 
 function Skeleton() {
   return (
-    <div className="page" aria-busy="true" aria-label="Loading Near-Miss Radar">
+    <div className="page" aria-busy="true" aria-label="Loading Machine Witness">
       <div className="sk sk-title" />
       <div className="kpis">{[0, 1, 2, 3].map((i) => <div key={i} className="sk sk-kpi" />)}</div>
       <div className="radar-grid" style={{ marginTop: 16 }}>
@@ -220,7 +220,7 @@ function HowItWorks() {
     }
   };
   return (
-    <section className="how" aria-label="How Near-Miss Radar works">
+    <section className="how" aria-label="How Machine Witness works">
       <ol>
         <li><b>Collect</b><span>Robots and forklifts log close calls automatically. People report the rest in a few taps, anonymously.</span></li>
         <li><b>Find</b><span>Zones with 8+ close calls at twice the site rate become hotspot work items, with the evidence attached.</span></li>
@@ -482,7 +482,7 @@ curl -X POST "${setup.ingestUrl}" -H "Content-Type: application/json" \\
         <h2>Demo site</h2>
         <p>
           Loads a fictional assembly and distribution site with 45 days of close calls: an emerging blind-corner hotspot (B7), a fix that worked (A1)
-          and a fix that did not (C2). Hotspot work items are created in this project. Existing Near-Miss Radar data is replaced.
+          and a fix that did not (C2). Hotspot work items are created in this project. Existing Machine Witness data is replaced.
         </p>
         {setup.config ? <p className="muted">Installed {new Date(setup.config.installedTs).toLocaleString()} · project {setup.config.projectKey}</p> : null}
         {err ? <Banner tone="danger" title="Install failed">{err}</Banner> : null}

@@ -21,7 +21,7 @@ export default function HotspotPanel() {
 
   if (error) return <Banner tone="danger" title="Could not load evidence">{error}</Banner>;
   if (d === undefined) return <div className="loading">Loading evidence…</div>;
-  if (d === null) return <p className="muted">This work item is not linked to a Near-Miss Radar hotspot.</p>;
+  if (d === null) return <p className="muted">This work item is not linked to a Machine Witness hotspot.</p>;
 
   const { hotspot: h, zone, stats, days, live, now } = d;
   return (

@@ -1,4 +1,4 @@
-"""Near-Miss Radar edge logic, independent of ROS so it can be unit-tested anywhere.
+"""Machine Witness edge logic, independent of ROS so it can be unit-tested anywhere.
 
 - ProtectiveStopDetector: turns LiDAR ranges + commanded speed into protective-stop events.
 - sign()/post_events(): HMAC-signed delivery to the Forge ingest web trigger (stdlib only).

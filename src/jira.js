@@ -50,7 +50,7 @@ export function hotspotDescription(zone, stats, windowDays) {
     version: 1,
     content: [
       para(
-        text('Near-Miss Radar flagged '),
+        text('Machine Witness flagged '),
         text(`${zone.id} ${zone.name}`, [{ type: 'strong' }]),
         text(` as a near-miss hotspot over the last ${windowDays} days.`),
       ),
@@ -60,7 +60,7 @@ export function hotspotDescription(zone, stats, windowDays) {
         `Severe (under 0.8 m or protective stop): ${stats.severe}.`,
       ]),
       para(
-        text('Next step: record a corrective action in the Near-Miss Radar panel on this work item. The app compares the 14 days before and after it and reports whether the fix measurably worked.'),
+        text('Next step: record a corrective action in the Machine Witness panel on this work item. The app compares the 14 days before and after it and reports whether the fix measurably worked.'),
       ),
     ],
   };

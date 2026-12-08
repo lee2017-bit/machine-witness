@@ -4,7 +4,7 @@ modules:
       resource: main
       resolver:
         function: resolver
-      title: Near-Miss Radar
+      title: Machine Witness
       icon: resource:main;radar-icon.svg
       layout: basic
 
@@ -13,7 +13,7 @@ modules:
       resource: main
       resolver:
         function: resolver
-      title: Near-Miss Radar
+      title: Machine Witness
       label: Near-miss evidence
       icon: resource:main;radar-icon.svg
       displayConditions:
@@ -99,7 +99,7 @@ modules:
 
   rovo:agent:
     - key: safety-brief-agent
-      name: Near-Miss Safety Brief
+      name: Machine Witness Safety Brief
       description: Turns machine-logged close calls and worker reports into a
         toolbox-talk brief, and checks whether corrective actions worked.
       icon: resource:main;radar-icon.svg
@@ -184,7 +184,7 @@ modules:
 
   rovo:mcp:
     - key: near-miss-mcp
-      name: Near-Miss Radar
+      name: Machine Witness
       tools:
         - get-safety-brief
         - get-zone-history

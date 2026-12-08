@@ -4,7 +4,7 @@ import { call, getContext, submitPortalForm } from './api.js';
 
 // Shown inside the JSM customer portal "Report a near miss" form, including to anonymous users.
 // The worker taps where it happened; the location is saved with the request and the app puts it
-// on the Near-Miss Radar map when the request is created.
+// on the Machine Witness map when the request is created.
 const SEVERITY = [
   [1, 'Uncomfortable'],
   [2, 'Close call'],

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ROS 2 node: TurtleBot3 (or any robot with /scan, /odom, /cmd_vel) -> Near-Miss Radar.
+"""ROS 2 node: TurtleBot3 (or any robot with /scan, /odom, /cmd_vel) -> Machine Witness.
 
 Observe-only by default: it watches what the robot is commanded to do and what the LiDAR
 sees, and posts a signed protective-stop event when something comes too close in front.
@@ -45,7 +45,7 @@ class Bridge(Node):
         self.create_subscription(msg_type, args.cmd_topic, self.on_cmd, 10)
         self.stop_pub = self.create_publisher(msg_type, args.cmd_topic, 10) if self.enforce else None
         threading.Thread(target=self.sender, daemon=True).start()
-        self.get_logger().info(f"Near-Miss Radar bridge running for {args.device} (enforce_stop={self.enforce})")
+        self.get_logger().info(f"Machine Witness bridge running for {args.device} (enforce_stop={self.enforce})")
 
     def on_cmd(self, msg):
         self.linear_x = (msg.twist if self.stamped else msg).linear.x

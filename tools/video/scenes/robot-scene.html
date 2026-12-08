@@ -12,7 +12,7 @@
 <div id="term"></div>
 <div class="lab" style="right:24px;top:656px;font-size:18px">Real bridge code → live app (Forge web trigger)</div>
 <script>
-const LINES = ["bridge: TB3-01 driving at 0.12 m/s, plant position (36.0, 18.0)", "lidar: front arc min 1.48 m", "lidar: front arc min 1.40 m", "lidar: front arc min 1.32 m", "lidar: front arc min 1.24 m", "lidar: front arc min 1.16 m", "lidar: front arc min 1.08 m", "lidar: front arc min 1.00 m", "lidar: front arc min 0.92 m", "lidar: front arc min 0.84 m", "lidar: front arc min 0.76 m", "lidar: front arc min 0.68 m", "lidar: front arc min 0.60 m", "lidar: front arc min 0.52 m", "lidar: front arc min 0.44 m", "lidar: front arc min 0.36 m", "lidar: front arc min 0.29 m", "PROTECTIVE STOP: TB3-01 min 0.29 m, severity 2", "POST signed event (HMAC-SHA256) -> Near-Miss Radar web trigger: HTTP 202"];
+const LINES = ["bridge: TB3-01 driving at 0.12 m/s, plant position (36.0, 18.0)", "lidar: front arc min 1.48 m", "lidar: front arc min 1.40 m", "lidar: front arc min 1.32 m", "lidar: front arc min 1.24 m", "lidar: front arc min 1.16 m", "lidar: front arc min 1.08 m", "lidar: front arc min 1.00 m", "lidar: front arc min 0.92 m", "lidar: front arc min 0.84 m", "lidar: front arc min 0.76 m", "lidar: front arc min 0.68 m", "lidar: front arc min 0.60 m", "lidar: front arc min 0.52 m", "lidar: front arc min 0.44 m", "lidar: front arc min 0.36 m", "lidar: front arc min 0.29 m", "PROTECTIVE STOP: TB3-01 min 0.29 m, severity 2", "POST signed event (HMAC-SHA256) -> Machine Witness web trigger: HTTP 202"];
 const cv=document.getElementById('cv'),c=cv.getContext('2d'),term=document.getElementById('term');
 const T0=performance.now(), STOP_T=11.0, START_T=1.2;
 const cx=480, cy=560, ppm=300; // pixels per metre

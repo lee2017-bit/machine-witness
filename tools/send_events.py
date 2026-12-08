@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Send signed sample events to the Near-Miss Radar ingest web trigger (no robot needed).
+"""Send signed sample events to the Machine Witness ingest web trigger (no robot needed).
 
   export NMR_URL=...    # Setup tab -> Ingest URL
   export NMR_SECRET=... # Setup tab -> Signing secret

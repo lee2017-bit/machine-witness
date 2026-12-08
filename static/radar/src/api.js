@@ -63,12 +63,12 @@ export async function openIssue(key) {
 
 export async function openRovo(prompt) {
   if (!inForge) {
-    window.alert(`Rovo would open the Near-Miss Safety Brief agent with:\n\n${prompt}`);
+    window.alert(`Rovo would open the Machine Witness Safety Brief agent with:\n\n${prompt}`);
     return true;
   }
   const { rovo } = await bridge();
   if (!(await rovo.isEnabled())) return false;
-  await rovo.open({ type: 'forge', agentKey: 'safety-brief-agent', agentName: 'Near-Miss Safety Brief', prompt });
+  await rovo.open({ type: 'forge', agentKey: 'safety-brief-agent', agentName: 'Machine Witness Safety Brief', prompt });
   return true;
 }
 

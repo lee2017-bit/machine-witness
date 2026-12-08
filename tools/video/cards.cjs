@@ -42,14 +42,14 @@ const cards = {
   'stat.png': `<div style="position:absolute;inset:0;background:#0C2D5E;color:#fff;display:flex;flex-direction:column;justify-content:center;padding:0 180px;gap:36px"><div style="font:700 88px/1.15 'Inter Display',Inter;letter-spacing:-.02em">73 U.S. workers died in<br>forklift incidents in 2022.</div><div style="font:400 30px Inter;color:#9DBDF0">U.S. Bureau of Labor Statistics, Census of Fatal Occupational Injuries</div></div>`,
   'robot-placeholder.png': `<div class="ph" style="background:#fff;width:960px"><span class="tag">PLACEHOLDER · ROBOT TAKE</span><div class="big" style="font-size:48px">TurtleBot3 at the<br>cardboard rack corner</div><div class="sub" style="font-size:26px">A person steps out, the LiDAR front arc trips, the robot stops. Film in December with the bridge running (observe-only).</div></div>`,
   'rovo-placeholder.png': `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><div style="width:1240px;background:#fff;border-radius:16px;box-shadow:0 12px 40px rgba(9,30,66,.16);padding:40px 52px;display:flex;flex-direction:column;gap:16px">
-     <div style="font:600 20px Inter;color:#626F86;letter-spacing:.04em">ROVO · NEAR-MISS SAFETY BRIEF · answer on the demo site (excerpt, recorded Nov 2026)</div>
+     <div style="font:600 20px Inter;color:#626F86;letter-spacing:.04em">ROVO · SAFETY BRIEF AGENT · real answer on the demo site (excerpt, Nov 2026, before the app was renamed)</div>
      <div style="font:600 23px Inter;color:#44546F">Prepare Monday's toolbox talk from the last 30 days of near misses.</div>
      <div style="font:700 28px Inter">Toolbox Talk: Near-Miss Safety Brief</div>
      <div style="font:400 22px/1.5 Inter"><b>C2 Canteen Walkway Crossing:</b> This is our highest-risk zone with 16 close calls (8.89 per 100h), which is 8.4x the site median. Despite repainting the crossing, the risk remains high.</div>
      <div style="font:400 22px/1.5 Inter"><b>B7 Rack Aisle 7 Blind Corner:</b> This zone is severely under-reported: machines logged 16 incidents, but only 2 were reported by people.</div>
      <div style="font:400 22px/1.5 Inter"><b>What Changed.</b> We installed dock-door traffic lights and a pedestrian hold line at A1 Receiving Dock. This action was effective, reducing the near-miss rate by 89%.</div>
      <div style="font:italic 400 22px/1.5 Inter;border-left:4px solid #E2A400;padding-left:16px">"At the B7 blind corner, machines are logging 8x more close calls than you are reporting—what is happening at that corner that the sensors see but we aren't talking about?"</div></div></div>`,
-  'arch.png': `<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:#fff">${archSvg}<div style="position:absolute;right:48px;bottom:28px;font:400 20px Inter;color:#626F86">Near-Miss Radar · Forge app for Jira · Narration: AI-generated voice</div></div>`,
+  'arch.png': `<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:#fff">${archSvg}<div style="position:absolute;right:48px;bottom:28px;font:400 20px Inter;color:#626F86">Machine Witness · Forge app for Jira · Narration: AI-generated voice</div></div>`,
 };
 (async () => {
   const b = await chromium.launch();

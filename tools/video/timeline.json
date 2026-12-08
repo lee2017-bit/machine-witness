@@ -18,7 +18,7 @@
       "id": "s2",
       "dur": 23,
       "src": "robot3",
-      "text": "The machines already notice. This is my TurtleBot3, and its LiDAR sees people's feet. When feet come too close, the robot bridge logs a protective stop and sends Near-Miss Radar, a Forge app for Jira, a signed event. It lands on the floor plan in real time."
+      "text": "The machines already notice. This is my TurtleBot3, and its LiDAR sees people's feet. When feet come too close, the robot bridge logs a protective stop and sends Machine Witness, a Forge app for Jira, a signed event. It lands on the floor plan in real time."
     },
     {
       "id": "s3",
@@ -58,7 +58,7 @@
       "id": "s8",
       "dur": 18,
       "src": "arch",
-      "text": "Dashboards show you a problem. Jira is where someone owns it, fixes it, and gets told when the fix didn't work. Near-Miss Radar runs entirely on Atlassian Forge, so the data never leaves your site."
+      "text": "Dashboards show you a problem. Jira is where someone owns it, fixes it, and gets told when the fix didn't work. Machine Witness runs entirely on Atlassian Forge, so the data never leaves your site."
     }
   ],
   "voice": {

@@ -1,7 +1,7 @@
 {
   "name": "near-miss-radar",
   "version": "0.1.0",
-  "description": "Near-Miss Radar: turn robot and forklift near-miss signals plus worker reports into Jira hotspots, and verify whether the fix worked.",
+  "description": "Machine Witness: turn robot and forklift near-miss signals plus worker reports into Jira hotspots, and verify whether the fix worked.",
   "type": "module",
   "private": true,
   "license": "Apache-2.0",

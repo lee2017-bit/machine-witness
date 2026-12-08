@@ -121,7 +121,7 @@ export async function installDemo({ projectId }, now = Date.now()) {
     });
     const issue = await jira.createHotspotIssue({ ...config, zone, stats, windowDays: HOTSPOT_RULES.windowDays, hotspotId: id });
     await db.updateHotspot(id, { issueId: issue.id, issueKey: issue.key });
-    await jira.addComment(issue.key, [`Corrective action recorded ${a.daysAgo} days ago: ${a.action}. Near-Miss Radar is verifying its effect.`]);
+    await jira.addComment(issue.key, [`Corrective action recorded ${a.daysAgo} days ago: ${a.action}. Machine Witness is verifying its effect.`]);
     created.push(issue.key);
   }
   await notify({ kind: 'reset' });
@@ -170,7 +170,7 @@ export async function scan(now = Date.now(), { scheduled = false } = {}) {
         await jira.addLabels(h.issueKey, ['nmr-verified-effective']);
         await jira.transitionToCategory(h.issueKey, 'done').catch((e) => console.warn('close failed', e.message));
       } else {
-        await jira.addComment(h.issueKey, [`Not effective. ${r.reason}`, 'Reopened: record a different corrective action in the Near-Miss Radar panel.']);
+        await jira.addComment(h.issueKey, [`Not effective. ${r.reason}`, 'Reopened: record a different corrective action in the Machine Witness panel.']);
         await jira.addLabels(h.issueKey, ['nmr-not-effective']);
         await jira.transitionToCategory(h.issueKey, 'new').catch((e) => console.warn('reopen failed', e.message));
       }
@@ -184,12 +184,12 @@ export async function scan(now = Date.now(), { scheduled = false } = {}) {
 export async function recordAction({ hotspotId, issueKey, actionText }, now = Date.now()) {
   await db.ensureSchema();
   const h = hotspotId ? await db.hotspotById(hotspotId) : await db.hotspotByIssue(issueKey);
-  if (!h) throw new Error('No Near-Miss Radar hotspot is linked to that work item.');
+  if (!h) throw new Error('No Machine Witness hotspot is linked to that work item.');
   const textValue = String(actionText || '').trim().slice(0, 500);
   if (!textValue) throw new Error('Describe the corrective action.');
   await db.updateHotspot(h.id, { status: 'verifying', actionText: textValue, actionTs: now, verdict: VERDICT.MONITORING, verdictDetail: null, verdictTs: now });
   if (h.issueKey) {
-    await jira.addComment(h.issueKey, [`Corrective action recorded: ${textValue}`, 'Near-Miss Radar will compare the 14 days before and after this action and post the verdict here.']);
+    await jira.addComment(h.issueKey, [`Corrective action recorded: ${textValue}`, 'Machine Witness will compare the 14 days before and after this action and post the verdict here.']);
   }
   await notify({ kind: 'hotspots' });
   return { ...h, status: 'verifying', actionText: textValue, actionTs: now };
@@ -263,7 +263,7 @@ export async function handleIssueCreated(event, appUuid) {
   const result = await ingest([raw], null);
   if (result.accepted) {
     const zone = zoneById(getPlant(), result.zones[0]);
-    await jira.addComment(issue.key, [`Thank you. This near miss is now on the Near-Miss Radar floor plan${zone ? ` in ${zone.id} ${zone.name}` : ''}. Reports like this are how hotspots get fixed.`]).catch((e) => console.warn('portal comment failed', e.message));
+    await jira.addComment(issue.key, [`Thank you. This near miss is now on the Machine Witness floor plan${zone ? ` in ${zone.id} ${zone.name}` : ''}. Reports like this are how hotspots get fixed.`]).catch((e) => console.warn('portal comment failed', e.message));
     await jira.addLabels(issue.key, ['nmr-worker-report']).catch((e) => console.warn('portal label failed', e.message));
   }
   return { issue: issue.key, ...result };

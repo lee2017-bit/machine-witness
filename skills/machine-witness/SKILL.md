@@ -1,14 +1,14 @@
 ---
-name: near-miss-radar
-description: Use the Near-Miss Radar MCP tools to brief a site on close calls between people, forklifts and mobile robots, find under-reported zones, and check whether corrective actions worked. Use for toolbox talks, safety walk prep, EHS weekly reviews and "did the fix work?" questions.
+name: machine-witness
+description: Use the Machine Witness MCP tools to brief a site on close calls between people, forklifts and mobile robots, find under-reported zones, and check whether corrective actions worked. Use for toolbox talks, safety walk prep, EHS weekly reviews and "did the fix work?" questions.
 license: Apache-2.0
 ---
 
-# Near-Miss Radar
+# Machine Witness
 
-Near-Miss Radar is an Atlassian Forge app. It collects close calls that machines log automatically (AMR protective stops, forklift proximity alerts) and that people report, flags hotspot zones as Jira work items, and verifies each corrective action by comparing close-call rates before and after it.
+Machine Witness is an Atlassian Forge app. It collects close calls that machines log automatically (AMR protective stops, forklift proximity alerts) and that people report, flags hotspot zones as Jira work items, and verifies each corrective action by comparing close-call rates before and after it.
 
-Connect its tools through the Atlassian MCP server (the app's `rovo:mcp` module, server name "Near-Miss Radar").
+Connect its tools through the Atlassian MCP server (the app's `rovo:mcp` module, server name "Machine Witness").
 
 ## Tools
 
