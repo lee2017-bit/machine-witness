@@ -1,6 +1,6 @@
 # Machine Witness
 
-> Working title: "Near-Miss Radar". Renamed to Machine Witness on 2026-12-08 because another Codegeist 2026 entry uses that name; repository names keep the working title.
+> Working title: "Near-Miss Radar". Renamed to Machine Witness on 2026-12-08 because another Codegeist 2026 entry uses that name.
 
 **Robots and forklifts already see the close calls nobody reports. Machine Witness puts them in Jira, finds the hotspots, and proves whether the fix worked.**
 
@@ -8,7 +8,7 @@ Atlassian Forge app for Jira · Codegeist 2026 · Apps for Specialized Industrie
 
 - Demo video: https://youtu.be/37bvrRC-Q9g
 - Setup for judges: [docs/JUDGE_SETUP.md](docs/JUDGE_SETUP.md)
-- Public docs, privacy policy and support: https://github.com/lee2017-bit/near-miss-radar-docs
+- Public docs, privacy policy and support: https://github.com/lee2017-bit/machine-witness-docs
 - Sources for every number in the submission: [docs/SOURCES.md](docs/SOURCES.md)
 
 ## The problem

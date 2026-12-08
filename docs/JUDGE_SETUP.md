@@ -42,7 +42,7 @@ This loads a fictional assembly and distribution site with 45 days of close call
 
 On a site with Rovo, press **Ask Safety Brief** on the Witness board, or open Rovo chat and pick the **Machine Witness Safety Brief** agent. Try "Prepare Monday's toolbox talk from the last 30 days". The agent quotes only numbers returned by the app's actions.
 
-The same tools are exposed through the Atlassian MCP server (`rovo:mcp`, server name "Machine Witness"); the open [skill file](https://github.com/lee2017-bit/near-miss-radar-docs/blob/main/SKILL.md) describes them for third-party agents. MCP clients can use them only after an organization admin turns this on: **Atlassian Administration → Apps → your site → Connected apps → Machine Witness → View app details → Tools → Enable tools**.
+The same tools are exposed through the Atlassian MCP server (`rovo:mcp`, server name "Machine Witness"); the open [skill file](https://github.com/lee2017-bit/machine-witness-docs/blob/main/SKILL.md) describes them for third-party agents. MCP clients can use them only after an organization admin turns this on: **Atlassian Administration → Apps → your site → Connected apps → Machine Witness → View app details → Tools → Enable tools**.
 
 ## 5. Optional: Teamwork Graph connector (Rovo Search and Chat)
 
@@ -63,11 +63,11 @@ Disconnecting removes the logs from Teamwork Graph.
 
 ## 7. Optional: send a machine event
 
-**Setup → Connect machines** shows the signed ingest URL, the secret and a `curl` example. The event format is documented in [EVENT_SCHEMA.md](https://github.com/lee2017-bit/near-miss-radar-docs/blob/main/EVENT_SCHEMA.md).
+**Setup → Connect machines** shows the signed ingest URL, the secret and a `curl` example. The event format is documented in [EVENT_SCHEMA.md](https://github.com/lee2017-bit/machine-witness-docs/blob/main/EVENT_SCHEMA.md).
 
 ## Notes
 
 - Scans run hourly; right after **Install demo site** the hourly scan pauses for 2 hours so the first scan you press is the one you see.
-- How reliable the fix check is, measured on 300,000 simulated fixes: [VERIFICATION_STUDY.md](https://github.com/lee2017-bit/near-miss-radar-docs/blob/main/VERIFICATION_STUDY.md).
+- How reliable the fix check is, measured on 300,000 simulated fixes: [VERIFICATION_STUDY.md](https://github.com/lee2017-bit/machine-witness-docs/blob/main/VERIFICATION_STUDY.md).
 - **Install demo site** replaces existing Machine Witness data (it never deletes Jira work items).
 - The app does not control machines and is not a functional safety system.

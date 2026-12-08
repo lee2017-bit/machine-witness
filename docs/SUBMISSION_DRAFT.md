@@ -58,7 +58,7 @@ A wrong "the fix worked" is the worst error this app can make: the team stops lo
 | 90% drop, confirmed (worst case, 0.6+ close calls a day) | 78.1% | **83.6%** |
 | 90% drop, wrongly reopened (worst case, 0.6+ close calls a day) | 17.0% | **11.6%** |
 
-The first rule used 5% at every daily look, so chance got eight tries. Now early looks need p < 0.005, day 14 and day 28 decide at p < 0.03, and a promising drop gets more time instead of a reopen. Quiet zones (0.3 close calls a day) still cannot prove a moderate fix quickly; the app says "not enough data" or "no measurable drop" rather than guessing. Full tables and limits: https://github.com/lee2017-bit/near-miss-radar-docs/blob/main/VERIFICATION_STUDY.md
+The first rule used 5% at every daily look, so chance got eight tries. Now early looks need p < 0.005, day 14 and day 28 decide at p < 0.03, and a promising drop gets more time instead of a reopen. Quiet zones (0.3 close calls a day) still cannot prove a moderate fix quickly; the app says "not enough data" or "no measurable drop" rather than guessing. Full tables and limits: https://github.com/lee2017-bit/machine-witness-docs/blob/main/VERIFICATION_STUDY.md
 
 ## Challenges
 
@@ -101,15 +101,15 @@ The app also implements an agent and MCP tools, described here for completeness:
 
 Machine Witness's `rovo:mcp` module exposes four read-only actions as tools through the Atlassian MCP server: `get-safety-brief`, `get-zone-history`, `list-hotspots` and `check-action-effectiveness`. Any MCP client connected to a site with the app installed (and the app's tools switched on by an org admin) can ask "which zones are hotspots?" or "did the fix in SAFE-2 work?" and get the same numbers the Witness board shows, including how many person reports match a machine event.
 
-An open skill file, https://github.com/lee2017-bit/near-miss-radar-docs/blob/main/SKILL.md, teaches third-party agents when and how to use the tools: a toolbox-talk playbook, a "did the fix work?" playbook, and rules (quote only returned numbers, never call a zone safe, never blame individuals). The same actions back the in-product Rovo agent, so Rovo and outside agents answer from one source of truth.
+An open skill file, https://github.com/lee2017-bit/machine-witness-docs/blob/main/SKILL.md, teaches third-party agents when and how to use the tools: a toolbox-talk playbook, a "did the fix work?" playbook, and rules (quote only returned numbers, never call a zone safe, never blame individuals). The same actions back the in-product Rovo agent, so Rovo and outside agents answer from one source of truth.
 
 ## Links
 
 - Installation link (production, Jira): https://developer.atlassian.com/console/install/e49ff9dc-a7eb-470d-9114-aaf14692d3d1?signature=AYABeKYJPXqdfpzQrsLO5w%2BDAwMAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucB%2FZVorxxH0LE02sdGPRHPkwAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDKM%2BsqIVWhiM3KIIGgIBEIA7luX9sTaqw6Uug4npqTIawO9vNFRYkLMG2CsqYl93%2BRpYsM9jQuDoPMINmNEXPOchOiYIih8vffUiQpwAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHYzrD%2B0LhMKt3sFE7FuvpzAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMFqQHFF3QvCVGdVRiAgEQgDvKPU3xSX64wZ3YsJ%2FEW2TmK%2FPOh7hyw%2Fg%2Bu0nWinKlvlbQIcm9rs53dlD981gd169V7IAZR6CcNNHd7QAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAfWQ230B3UdKdnsQ7qzYzlMAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAyzSuUxpz%2BhRQ2J2jQCARCAO1Ajg%2Bp6xU50V32eWpyIWbtiv%2BA2H8a3pPtK6a4qFWYVbjhYpOC2%2B%2F8jki1Htnfq0XyjKCY7HY0BNbHBAgAAAAAMAAAQAAAAAAAAAAAAAAAAAKlof0T2MtudT3LxdkhSgtH%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJD0TSoYvBYTJf1%2FH43m7y3mgB7cZHV03rnZntHE%2BhlDG2iUsgeN0jN7TdJTr7TxfKgbO5lsP4T00y4TWFEF56ugCI%3D&product=jira
   (generated 2026-11-16; regenerating it in the console invalidates this one)
 - Video: https://youtu.be/37bvrRC-Q9g
-- Code: https://github.com/lee2017-bit/near-miss-radar (include only if public)
-- Public docs and open SKILL.md: https://github.com/lee2017-bit/near-miss-radar-docs
-- Setup for judges: https://github.com/lee2017-bit/near-miss-radar-docs/blob/main/SETUP.md (same text as `docs/JUDGE_SETUP.md`)
+- Code: https://github.com/lee2017-bit/machine-witness (include only if public)
+- Public docs and open SKILL.md: https://github.com/lee2017-bit/machine-witness-docs
+- Setup for judges: https://github.com/lee2017-bit/machine-witness-docs/blob/main/SETUP.md (same text as `docs/JUDGE_SETUP.md`)
 - Marketplace listing or review ticket: **[TODO: link after submitting the listing]**
 - Sources for every number: `docs/SOURCES.md`

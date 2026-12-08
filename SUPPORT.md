@@ -2,7 +2,7 @@
 
 Machine Witness is maintained by an independent developer as a Codegeist 2026 entry.
 
-- Bugs and questions: https://github.com/lee2017-bit/near-miss-radar-docs/issues
+- Bugs and questions: https://github.com/lee2017-bit/machine-witness-docs/issues
 - Setup and demo steps: see the README, section "Try it without a robot".
 - Machine feed format: docs/EVENT_SCHEMA.md
 

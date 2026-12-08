@@ -196,8 +196,8 @@ modules:
     - key: close-call-connector
       name: Machine Witness close calls
       icons:
-        light: https://raw.githubusercontent.com/lee2017-bit/near-miss-radar-docs/main/assets/connector-icon.png
-        dark: https://raw.githubusercontent.com/lee2017-bit/near-miss-radar-docs/main/assets/connector-icon.png
+        light: https://raw.githubusercontent.com/lee2017-bit/machine-witness-docs/main/assets/connector-icon.png
+        dark: https://raw.githubusercontent.com/lee2017-bit/machine-witness-docs/main/assets/connector-icon.png
       capabilities:
         replicatesPermissions: false
         syncFidelity: mirror

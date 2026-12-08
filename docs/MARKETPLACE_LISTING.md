@@ -102,11 +102,11 @@ Machine Witness never controls machines and is not a functional safety system.
 
 | Field | URL |
 |---|---|
-| Documentation | https://github.com/lee2017-bit/near-miss-radar-docs/blob/main/SETUP.md |
-| Privacy policy | https://github.com/lee2017-bit/near-miss-radar-docs/blob/main/PRIVACY.md |
-| Support / issue tracker | https://github.com/lee2017-bit/near-miss-radar-docs/issues |
+| Documentation | https://github.com/lee2017-bit/machine-witness-docs/blob/main/SETUP.md |
+| Privacy policy | https://github.com/lee2017-bit/machine-witness-docs/blob/main/PRIVACY.md |
+| Support / issue tracker | https://github.com/lee2017-bit/machine-witness-docs/issues |
 | Support email | jaewon.lee2027@gmail.com |
-| Source / app website (optional) | https://github.com/lee2017-bit/near-miss-radar-docs |
+| Source / app website (optional) | https://github.com/lee2017-bit/machine-witness-docs |
 
 ## Privacy & Security tab
 

@@ -47,7 +47,7 @@ A wrong "the fix worked" is the worst error this app can make: the team stops lo
 | 90% drop, confirmed (worst case, 0.6+ close calls a day) | 78.1% | **83.6%** |
 | 90% drop, wrongly reopened (worst case, 0.6+ close calls a day) | 17.0% | **11.6%** |
 
-The first rule used 5% at every daily look, so chance got eight tries. Now early looks need p < 0.005, day 14 and day 28 decide at p < 0.03, and a promising drop gets more time instead of a reopen. Quiet zones (0.3 close calls a day) still cannot prove a moderate fix quickly; the app says "not enough data" or "no measurable drop" rather than guessing. Full tables and limits: https://github.com/lee2017-bit/near-miss-radar-docs/blob/main/VERIFICATION_STUDY.md
+The first rule used 5% at every daily look, so chance got eight tries. Now early looks need p < 0.005, day 14 and day 28 decide at p < 0.03, and a promising drop gets more time instead of a reopen. Quiet zones (0.3 close calls a day) still cannot prove a moderate fix quickly; the app says "not enough data" or "no measurable drop" rather than guessing. Full tables and limits: https://github.com/lee2017-bit/machine-witness-docs/blob/main/VERIFICATION_STUDY.md
 
 ## Challenges
 

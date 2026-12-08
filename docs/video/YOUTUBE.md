@@ -13,7 +13,7 @@ Machine Witness is an Atlassian Forge app for Jira. Robots and forklifts already
 
 Built for Atlassian Codegeist 2026 (Apps for Specialized Industries).
 
-Docs, setup and support: https://github.com/lee2017-bit/near-miss-radar-docs
+Docs, setup and support: https://github.com/lee2017-bit/machine-witness-docs
 
 Notes
 - The plant, zones and numbers are a fictional demo site. App scenes were recorded in the app's local preview mode with demo data. The Teamwork Graph scene shows a real screenshot from the demo site's Atlassian Administration.

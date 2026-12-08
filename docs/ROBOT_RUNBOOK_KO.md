@@ -13,8 +13,8 @@
 
 ## 1. 저장소 받기 (PC)
 ```bash
-git clone https://github.com/lee2017-bit/near-miss-radar.git
-cd near-miss-radar/tools/robot_bridge
+git clone https://github.com/lee2017-bit/machine-witness.git
+cd machine-witness/tools/robot_bridge
 python3 -m unittest -v test_nmr_core   # 4개 통과 확인 (Node.js가 없으면 서명 비교 테스트만 실패할 수 있음)
 ```
 
@@ -30,7 +30,7 @@ export NMR_SECRET='여기에 Signing secret'
 
 ## 3. 로봇 없이 먼저 전송 테스트
 ```bash
-cd ~/near-miss-radar
+cd ~/machine-witness
 python3 tools/send_events.py --zone B7        # "1/1 HTTP 202"가 나오면 성공
 ```
 레이더 화면에서 B7에 새 점이 깜빡이면 OK. 401이면 키/시계, 400이면 형식 문제.
@@ -43,7 +43,7 @@ python3 tools/send_events.py --zone B7        # "1/1 HTTP 202"가 나오면 성�
 ros2 launch turtlebot3_bringup robot.launch.py
 
 # 터미널 B: 브리지 (같은 ROS_DOMAIN_ID)
-cd ~/near-miss-radar/tools/robot_bridge
+cd ~/machine-witness/tools/robot_bridge
 python3 nmr_bridge.py --device TB3-01 --offset 36 18 --stop-distance 0.35 --enforce-stop
 
 # 터미널 C: 수동 주행

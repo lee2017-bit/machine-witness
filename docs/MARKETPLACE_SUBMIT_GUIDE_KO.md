@@ -10,11 +10,11 @@
 ## 0. 준비물 (PC 권장)
 
 1. 이미지 파일 10개를 PC에 내려받으세요.
-   - 폴더 링크: https://github.com/lee2017-bit/near-miss-radar/tree/main/docs/marketplace
+   - 폴더 링크: https://github.com/lee2017-bit/machine-witness/tree/main/docs/marketplace
    - 파일을 하나씩 열고 오른쪽 위 **Download raw file** 버튼을 누르면 됩니다.
    - 채팅으로도 같은 파일을 보내 드렸습니다.
 2. 문구 문서를 다른 탭에 열어 두세요.
-   - https://github.com/lee2017-bit/near-miss-radar/blob/main/docs/MARKETPLACE_LISTING.md
+   - https://github.com/lee2017-bit/machine-witness/blob/main/docs/MARKETPLACE_LISTING.md
    - 회색 상자 안의 문장을 그대로 복사해 붙여 넣으면 됩니다.
 
 ## 1. 신청 화면 열기
@@ -65,9 +65,9 @@
 |---|---|
 | More details / Description | 문서의 More details 상자 전체 |
 | Video (선택) | 비워 두세요. 영상이 나오면 30초 이하 버전을 따로 만들어 나중에 추가합니다 |
-| Documentation URL | https://github.com/lee2017-bit/near-miss-radar-docs/blob/main/SETUP.md |
-| Privacy policy URL | https://github.com/lee2017-bit/near-miss-radar-docs/blob/main/PRIVACY.md |
-| Support / Issue tracker URL | https://github.com/lee2017-bit/near-miss-radar-docs/issues |
+| Documentation URL | https://github.com/lee2017-bit/machine-witness-docs/blob/main/SETUP.md |
+| Privacy policy URL | https://github.com/lee2017-bit/machine-witness-docs/blob/main/PRIVACY.md |
+| Support / Issue tracker URL | https://github.com/lee2017-bit/machine-witness-docs/issues |
 | Support email | jaewon.lee2027@gmail.com |
 
 ## 5. Privacy & Security 탭
