@@ -16,3 +16,6 @@ tools/video/*.html
 tools/video/*.srt
 tools/video/audio/
 tools/video/*.wav
+
+# Atlassian Forge agent skills installed locally (Apache-2.0, not part of this app)
+.claude/skills/
