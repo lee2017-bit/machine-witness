@@ -4,7 +4,7 @@ import { call, subscribeFeed, openIssue, openRovo } from './api.js';
 import { VerdictLozenge, StatusLozenge, timeAgo, Button, Empty, Banner } from './ui.jsx';
 
 const TABS = [
-  ['radar', 'Radar'],
+  ['radar', 'Witness board'],
   ['hotspots', 'Hotspots'],
   ['report', 'Report a near miss'],
   ['setup', 'Setup'],
@@ -80,6 +80,7 @@ export default function RadarPage({ context }) {
           {notice.body}
         </Banner>
       ) : null}
+      {configured ? <WitnessGap data={data} onOpenHotspots={() => setTab('hotspots')} /> : null}
       {configured ? <HowItWorks /> : null}
       <nav className="tabs" role="tablist">
         {TABS.map(([k, label]) => (
@@ -106,12 +107,6 @@ function Header({ data, onNotice, reload, configured }) {
   const [live, setLive] = useState(false);
   const [busy, setBusy] = useState(false);
   const counter = useRef(0);
-  const zones = data.stats.zones;
-  const total = zones.reduce((s, z) => s + z.total, 0);
-  const machine = zones.reduce((s, z) => s + z.machine, 0);
-  const human = total - machine;
-  const open = data.hotspots.filter((h) => h.status === 'open' || h.status === 'not_effective').length;
-  const verified = data.hotspots.filter((h) => h.status === 'effective').length;
 
   useEffect(() => {
     if (!live) return undefined;
@@ -176,14 +171,6 @@ function Header({ data, onNotice, reload, configured }) {
           ) : null}
         </div>
       ) : null}
-      {configured ? (
-        <div className="kpis">
-          <Kpi label="Close calls" value={total} sub={`${data.stats.siteMedianPer100h} per 100 h median`} />
-          <Kpi label="Logged by machines" value={machine} sub={`people reported ${human}`} emphasis={machine > human * 3} />
-          <Kpi label="Open hotspots" value={open} sub="need an action" />
-          <Kpi label="Fixes verified" value={verified} sub="by before/after rate test" />
-        </div>
-      ) : null}
     </header>
   );
 }
@@ -192,11 +179,8 @@ function Skeleton() {
   return (
     <div className="page" aria-busy="true" aria-label="Loading Machine Witness">
       <div className="sk sk-title" />
-      <div className="kpis">{[0, 1, 2, 3].map((i) => <div key={i} className="sk sk-kpi" />)}</div>
-      <div className="radar-grid" style={{ marginTop: 16 }}>
-        <div className="sk sk-plan" />
-        <div className="sk sk-side" />
-      </div>
+      <div className="sk sk-band" />
+      <div className="sk sk-console" />
     </div>
   );
 }
@@ -231,13 +215,63 @@ function HowItWorks() {
   );
 }
 
-function Kpi({ label, value, sub, emphasis }) {
+// The headline of the page: how many close calls machines logged against how many
+// people reported, plus where each corrective action stands.
+function WitnessGap({ data, onOpenHotspots }) {
+  const zones = data.stats.zones;
+  const total = zones.reduce((s, z) => s + z.total, 0);
+  const machine = zones.reduce((s, z) => s + z.machine, 0);
+  const human = total - machine;
+  const ratio = human > 0 ? Math.round((machine / human) * 10) / 10 : null;
+  const count = (st) => data.hotspots.filter((h) => h.status === st).length;
+  const steps = [
+    ['open', 'Needs action', count('open')],
+    ['verifying', 'Verifying fix', count('verifying')],
+  ];
+  const ends = [
+    ['effective', 'Fix worked', count('effective')],
+    ['not_effective', 'Reopened', count('not_effective')],
+  ];
   return (
-    <div className={`kpi${emphasis ? ' emphasis' : ''}`}>
-      <div className="kpi-label">{label}</div>
-      <div className="kpi-value">{value}</div>
-      <div className="kpi-sub">{sub}</div>
-    </div>
+    <section className="gap-band" aria-label="Witness gap">
+      <div className="gap-main">
+        <div className="gap-kicker">Witness gap · last {data.stats.windowDays} days</div>
+        <p className="gap-headline">
+          Machines logged <b className="tx-machine">{machine}</b> close calls. People reported <b className="tx-person">{human}</b>.
+        </p>
+        <div className="gap-bar" role="img" aria-label={`${machine} machine-logged and ${human} person-reported close calls`}>
+          <i className="seg-machine" style={{ flexGrow: machine || 0.0001 }} />
+          <i className="seg-person" style={{ flexGrow: human || 0.0001 }} />
+        </div>
+        <p className="gap-foot">
+          {ratio != null ? <>Machines logged <b>{ratio}</b> for every one a person reported. </> : null}
+          Site median {data.stats.siteMedianPer100h} close calls per 100 exposure hours.
+        </p>
+      </div>
+      <div className="gap-flow" aria-label="Corrective actions">
+        <div className="gap-kicker">Corrective actions</div>
+        <div className="flow">
+          {steps.map(([k, text, n]) => (
+            <React.Fragment key={k}>
+              <button className={`flow-step st-${k}`} onClick={onOpenHotspots}>
+                <b>{n}</b>
+                <span>{text}</span>
+              </button>
+              <span className="flow-arrow" aria-hidden="true">→</span>
+            </React.Fragment>
+          ))}
+          <div className="flow-ends">
+            {ends.map(([k, text, n]) => (
+              <button key={k} className={`flow-step st-${k}`} onClick={onOpenHotspots}>
+                <b>{n}</b>
+                <span>{text}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        <p className="gap-foot">Every fix gets a before/after rate test 14 days later.</p>
+      </div>
+    </section>
   );
 }
 
@@ -245,59 +279,90 @@ function RadarTab({ data, freshIds }) {
   const [focus, setFocus] = useState(null);
   const zones = data.stats.zones;
   return (
-    <div className="radar-grid">
-      <section className="card plan-card">
-        <div className="card-head">
-          <h2>Floor plan</h2>
-          <Legend />
+    <div className="board">
+      <section className="console" aria-label="Sensor floor">
+        <div className="console-head">
+          <h2>Sensor floor</h2>
+          <Legend dark />
         </div>
-        <Floorplan plant={data.plant} zoneStats={zones} events={data.events} freshIds={freshIds} highlightZone={focus} />
+        <div className="console-grid">
+          <div className="console-log">
+            <div className="log-head">
+              <span>Witness log</span>
+              <span>newest first</span>
+            </div>
+            <ul className="log">
+              {data.latest.map((e) => (
+                <li key={e.id} className={`${e.source}${freshIds.has(e.id) ? ' fresh' : ''}`}>
+                  <span className="log-time">{timeAgo(e.ts, data.now)}</span>
+                  <span className="log-zone">{e.zoneId}</span>
+                  <span className="log-what">
+                    <i className={`mk ${e.source}`} aria-hidden="true" />
+                    {label(e)}
+                    {e.note ? <span className="log-note">“{e.note}”</span> : null}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="console-plan">
+            <Floorplan plant={data.plant} zoneStats={zones} events={data.events} freshIds={freshIds} highlightZone={focus} variant="sensor" />
+          </div>
+        </div>
       </section>
-      <section className="card">
+      <section className="card ledger-card">
         <div className="card-head">
-          <h2>Zones by risk</h2>
-          <span className="muted">per 100 exposure hours</span>
+          <h2>Who saw it, zone by zone</h2>
+          <span className="muted">highest rate per 100 exposure hours first</span>
         </div>
-        <table className="zones">
-          <thead>
-            <tr>
-              <th>Zone</th>
-              <th className="num">Machines</th>
-              <th className="num">People</th>
-              <th className="num">Rate</th>
-              <th className="num">vs site</th>
-            </tr>
-          </thead>
-          <tbody>
-            {zones.map((z) => (
-              <tr key={z.zoneId} className={`${z.isHotspot ? 'hot' : ''}${focus === z.zoneId ? ' sel' : ''}`} onMouseEnter={() => setFocus(z.zoneId)} onMouseLeave={() => setFocus(null)}>
-                <td>
-                  <b>{z.zoneId}</b> <span className="zname">{z.zoneName}</span>
-                </td>
-                <td className="num">{z.machine}</td>
-                <td className={`num${z.machine >= 5 && z.reportingGap >= 5 ? ' gap' : ''}`}>{z.human}</td>
-                <td className="num">{z.ratePer100h}</td>
-                <td className="num">{z.vsSite != null ? `${z.vsSite}x` : '–'}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <div className="card-head feed-head">
-          <h2>Latest close calls</h2>
-        </div>
-        <ul className="feed">
-          {data.latest.map((e) => (
-            <li key={e.id} className={freshIds.has(e.id) ? 'fresh' : ''}>
-              <span className={`dot ${e.source}`} />
-              <span className="feed-main">
-                <b>{e.zoneId}</b> {label(e)}
-                {e.note ? <span className="note">“{e.note}”</span> : null}
-              </span>
-              <span className="muted">{timeAgo(e.ts, data.now)}</span>
-            </li>
-          ))}
-        </ul>
+        <ZoneLedger zones={zones} focus={focus} setFocus={setFocus} />
       </section>
+    </div>
+  );
+}
+
+// Butterfly rows: machine-logged close calls grow left, person reports grow right,
+// so a zone where machines see far more than people report stands out at a glance.
+function ZoneLedger({ zones, focus, setFocus }) {
+  const max = Math.max(1, ...zones.map((z) => Math.max(z.machine, z.human)));
+  const pct = (n) => `calc((100% - 32px) * ${n / max})`;
+  return (
+    <div className="ledger" role="table" aria-label="Close calls by zone, machine-logged versus reported by people">
+      <div className="ledger-row ledger-th" role="row">
+        <span role="columnheader" className="th-machine">Logged by machines</span>
+        <span role="columnheader" className="th-zone">Zone</span>
+        <span role="columnheader" className="th-person">Reported by people</span>
+        <span role="columnheader" className="num">Rate · vs site</span>
+      </div>
+      {zones.map((z) => {
+        const gap = z.machine >= 5 && z.reportingGap >= 5;
+        return (
+          <div
+            key={z.zoneId}
+            role="row"
+            className={`ledger-row${z.isHotspot ? ' hot' : ''}${focus === z.zoneId ? ' sel' : ''}`}
+            onMouseEnter={() => setFocus(z.zoneId)}
+            onMouseLeave={() => setFocus(null)}
+          >
+            <span role="cell" className="lg-side lg-left">
+              {z.machine ? <i className="seg-machine" style={{ width: pct(z.machine) }} /> : null}
+              <span className="lg-n">{z.machine}</span>
+            </span>
+            <span role="cell" className="lg-zone">
+              <b>{z.zoneId}</b>
+              <span className="zname">{z.zoneName}</span>
+              {z.isHotspot ? <span className="lozenge lz-removed">Hotspot</span> : null}
+            </span>
+            <span role="cell" className="lg-side lg-right">
+              {z.human ? <i className="seg-person" style={{ width: pct(z.human) }} /> : null}
+              <span className={`lg-n${gap ? ' gap' : ''}`}>{z.human}</span>
+            </span>
+            <span role="cell" className="num lg-rate">
+              {z.ratePer100h} · {z.vsSite != null ? `${z.vsSite}x` : '–'}
+            </span>
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -309,44 +374,68 @@ function label(e) {
   return `${what} · ${who}${e.minDistanceM != null ? ` · ${e.minDistanceM} m` : ''}`;
 }
 
+// Hotspots laid out as the corrective-action flow: a reopened hotspot goes back to
+// "Needs action" with its failed test, so the team sees it has to try something else.
+const LANES = [
+  ['act', 'Needs action', 'No working fix yet. Reopened hotspots come back here.', (h) => h.status === 'open' || h.status === 'not_effective'],
+  ['verify', 'Verifying fix', 'Fix recorded; the rate test gives a verdict 14 days later.', (h) => h.status === 'verifying'],
+  ['done', 'Fix worked', 'Closed by the before/after rate test.', (h) => h.status === 'effective'],
+];
+
 function HotspotsTab({ data }) {
   if (!data.hotspots.length) return <Empty title="No hotspots yet">Run a hotspot scan once a zone has 8+ close calls at twice the site rate.</Empty>;
-  const zoneName = (id) => (data.plant.zones.find((z) => z.id === id) || {}).name;
   return (
-    <div className="hotspot-list">
-      {data.hotspots.map((h) => {
-        const v = h.liveVerdict || h.verdictDetail;
+    <div className="lanes">
+      {LANES.map(([k, title, hint, match]) => {
+        const items = data.hotspots.filter(match);
         return (
-          <article key={h.id} className="card hotspot">
-            <div className="hs-head">
-              <button className="link" onClick={() => openIssue(h.issueKey)}>{h.issueKey}</button>
-              <h3>
-                {h.zoneId} {zoneName(h.zoneId)}
-              </h3>
-              <StatusLozenge status={h.status} />
-            </div>
-            <p className="hs-facts">
-              Raised {timeAgo(h.createdTs, data.now)} · machines logged <b>{h.machineCount}</b>, people reported <b>{h.humanCount}</b> · {h.ratePer100h} per 100 h ({h.vsSite}x site)
-            </p>
-            {h.actionText ? (
-              <div className="hs-action">
-                <div className="muted">Corrective action · {timeAgo(h.actionTs, data.now)}</div>
-                <div>{h.actionText}</div>
-              </div>
-            ) : (
-              <div className="hs-action muted">No corrective action recorded yet. Open the work item to record one.</div>
-            )}
-            {v ? (
-              <div className="hs-verdict">
-                <VerdictLozenge verdict={v.verdict} />
-                <span>{v.reason}</span>
-                <BeforeAfter v={v} />
-              </div>
-            ) : null}
-          </article>
+          <section key={k} className={`lane lane-${k}`} aria-label={title}>
+            <header className="lane-head">
+              <h2>{title}</h2>
+              <span className="lane-n">{items.length}</span>
+            </header>
+            <p className="lane-hint">{hint}</p>
+            {items.length ? items.map((h) => <HotspotCard key={h.id} h={h} data={data} />) : <div className="lane-empty">Nothing here right now.</div>}
+          </section>
         );
       })}
     </div>
+  );
+}
+
+function HotspotCard({ h, data }) {
+  const v = h.liveVerdict || h.verdictDetail;
+  const zoneName = (data.plant.zones.find((z) => z.id === h.zoneId) || {}).name;
+  return (
+    <article className="card hotspot">
+      <div className="hs-head">
+        <button className="link" onClick={() => openIssue(h.issueKey)}>{h.issueKey}</button>
+        <StatusLozenge status={h.status} />
+      </div>
+      <h3>
+        {h.zoneId} {zoneName}
+      </h3>
+      <div className="hs-gap" aria-label={`Machines logged ${h.machineCount}, people reported ${h.humanCount}`}>
+        <span><i className="mk-dot machine" /><b>{h.machineCount}</b> logged by machines</span>
+        <span><i className="mk-dot human" /><b>{h.humanCount}</b> reported by people</span>
+        <span className="muted">{h.ratePer100h} per 100 h · {h.vsSite}x site · raised {timeAgo(h.createdTs, data.now)}</span>
+      </div>
+      {h.actionText ? (
+        <div className="hs-action">
+          <div className="muted">Corrective action · {timeAgo(h.actionTs, data.now)}</div>
+          <div>{h.actionText}</div>
+        </div>
+      ) : (
+        <div className="hs-action muted">No corrective action recorded yet. Open the work item to record one.</div>
+      )}
+      {v ? (
+        <div className="hs-verdict">
+          <VerdictLozenge verdict={v.verdict} />
+          <span>{v.reason}</span>
+          <BeforeAfter v={v} />
+        </div>
+      ) : null}
+    </article>
   );
 }
 

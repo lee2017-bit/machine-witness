@@ -29,7 +29,8 @@ const RACKS = [
   [42, 28, 16, 1.2],
 ];
 
-export default function Floorplan({ plant, zoneStats, events, freshIds, highlightZone, onPick, pick, compact }) {
+export default function Floorplan({ plant, zoneStats, events, freshIds, highlightZone, onPick, pick, compact, variant }) {
+  const sensor = variant === 'sensor';
   const svgRef = useRef(null);
   const statsById = useMemo(() => new Map((zoneStats || []).map((z) => [z.zoneId, z])), [zoneStats]);
 
@@ -45,13 +46,25 @@ export default function Floorplan({ plant, zoneStats, events, freshIds, highligh
   return (
     <svg
       ref={svgRef}
-      className={`floorplan${onPick ? ' pickable' : ''}${compact ? ' compact' : ''}`}
+      className={`floorplan${onPick ? ' pickable' : ''}${compact ? ' compact' : ''}${sensor ? ' sensor' : ''}`}
       viewBox={`-1 -1 ${plant.width + 2} ${plant.height + 2}`}
       role="img"
       aria-label={`Floor plan of ${plant.name} with near-miss locations`}
       onClick={handleClick}
     >
+      {sensor ? (
+        <defs>
+          <pattern id="fp-grid-1m" width="1" height="1" patternUnits="userSpaceOnUse">
+            <path d="M 1 0 L 0 0 0 1" className="fp-grid-minor" />
+          </pattern>
+          <pattern id="fp-grid-5m" width="5" height="5" patternUnits="userSpaceOnUse">
+            <rect width="5" height="5" fill="url(#fp-grid-1m)" />
+            <path d="M 5 0 L 0 0 0 5" className="fp-grid-major" />
+          </pattern>
+        </defs>
+      ) : null}
       <rect x="0" y="0" width={plant.width} height={plant.height} className="fp-floor" rx="0.6" />
+      {sensor ? <rect x="0" y="0" width={plant.width} height={plant.height} fill="url(#fp-grid-5m)" className="fp-grid" /> : null}
       {plant.zones.map((z) => {
         const s = statsById.get(z.id);
         const tone = zoneTone(s);
@@ -74,6 +87,7 @@ export default function Floorplan({ plant, zoneStats, events, freshIds, highligh
         return (
           <g key={e.id} className={`fp-ev ${e.source}${fresh ? ' fresh' : ''}`} transform={`translate(${e.x} ${e.y})`}>
             {fresh ? <circle r="1.6" className="fp-pulse" /> : null}
+            {sensor && e.source !== 'human' ? <circle r={r * 2.4} className="fp-halo" /> : null}
             {e.source === 'human' ? <rect x={-r} y={-r} width={r * 2} height={r * 2} transform="rotate(45)" /> : <circle r={r} />}
           </g>
         );
@@ -87,6 +101,12 @@ export default function Floorplan({ plant, zoneStats, events, freshIds, highligh
           </text>
         ) : null,
       )}
+      {sensor ? (
+        <g className="fp-scale" transform={`translate(${plant.width - 11} ${plant.height - 1.2})`} aria-hidden="true">
+          <path d="M 0 -0.5 L 0 0 10 0 10 -0.5" />
+          <text x="5" y="-0.7">10 m</text>
+        </g>
+      ) : null}
       {pick ? (
         <g className="fp-pick" transform={`translate(${pick.x} ${pick.y})`}>
           <circle r="1.1" />
@@ -97,9 +117,9 @@ export default function Floorplan({ plant, zoneStats, events, freshIds, highligh
   );
 }
 
-export function Legend() {
+export function Legend({ dark }) {
   return (
-    <div className="legend" aria-hidden="true">
+    <div className={`legend${dark ? ' legend-dark' : ''}`} aria-hidden="true">
       <span><svg viewBox="-1 -1 2 2"><circle r="0.6" className="lg-machine" /></svg>Machine-logged</span>
       <span><svg viewBox="-1 -1 2 2"><rect x="-0.5" y="-0.5" width="1" height="1" transform="rotate(45)" className="lg-human" /></svg>Reported by a person</span>
       <span><i className="sw tone-warm" />1.5x site rate</span>
