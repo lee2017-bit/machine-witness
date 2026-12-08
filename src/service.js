@@ -160,7 +160,12 @@ export async function scan(now = Date.now(), { scheduled = false } = {}) {
   const verified = [];
   for (const { hotspot: h, result: r, final } of plan.verdicts) {
     if (!final) {
+      const wasExtended = Boolean(h.verdictDetail && (h.verdictDetail.extend || h.verdictDetail.extended));
       await db.updateHotspot(h.id, { verdict: r.verdict, verdictDetail: r, verdictTs: now });
+      // Say once, on the work item, that a promising fix gets 14 more days instead of a reopen.
+      if ((r.extend || r.extended) && !wasExtended && h.issueKey) {
+        await jira.addComment(h.issueKey, [`Check extended. ${r.reason}`]).catch((e) => console.warn('extend comment failed', e.message));
+      }
       continue;
     }
     await db.updateHotspot(h.id, { status: r.verdict, verdict: r.verdict, verdictDetail: r, verdictTs: now });
@@ -170,7 +175,7 @@ export async function scan(now = Date.now(), { scheduled = false } = {}) {
         await jira.addLabels(h.issueKey, ['nmr-verified-effective']);
         await jira.transitionToCategory(h.issueKey, 'done').catch((e) => console.warn('close failed', e.message));
       } else {
-        await jira.addComment(h.issueKey, [`Not effective. ${r.reason}`, 'Reopened: record a different corrective action in the Machine Witness panel.']);
+        await jira.addComment(h.issueKey, [`No measurable drop. ${r.reason}`, 'Reopened: record a different corrective action in the Machine Witness panel.']);
         await jira.addLabels(h.issueKey, ['nmr-not-effective']);
         await jira.transitionToCategory(h.issueKey, 'new').catch((e) => console.warn('reopen failed', e.message));
       }

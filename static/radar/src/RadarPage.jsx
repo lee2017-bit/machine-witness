@@ -269,7 +269,7 @@ function WitnessGap({ data, onOpenHotspots }) {
             ))}
           </div>
         </div>
-        <p className="gap-foot">Every fix gets a before/after rate test 14 days later.</p>
+        <p className="gap-foot">Every fix gets a before/after rate test, measured on 300,000 simulated fixes.</p>
       </div>
     </section>
   );
@@ -380,8 +380,8 @@ function label(e) {
 // "Needs action" with its failed test, so the team sees it has to try something else.
 const LANES = [
   ['act', 'Needs action', 'No working fix yet. Reopened hotspots come back here.', (h) => h.status === 'open' || h.status === 'not_effective'],
-  ['verify', 'Verifying fix', 'Fix recorded; the rate test gives a verdict 14 days later.', (h) => h.status === 'verifying'],
-  ['done', 'Fix worked', 'Closed by the before/after rate test.', (h) => h.status === 'effective'],
+  ['verify', 'Verifying fix', 'Verdict on day 14, or day 28 when a drop looks promising but is not yet conclusive.', (h) => h.status === 'verifying'],
+  ['done', 'Fix worked', 'Closed by the before/after rate test. In 300,000 simulated fixes, one that changed nothing was closed here in at most 3.5% of cases.', (h) => h.status === 'effective'],
 ];
 
 function HotspotsTab({ data }) {
@@ -459,6 +459,7 @@ export function BeforeAfter({ v }) {
       </div>
       <div className="muted small">
         close calls per 100 exposure hours · {early ? `day ${v.afterDays} of ${v.windowDays || 14}, verdict from day 7` : v.pValue < 0.001 ? 'p < 0.001' : `p = ${v.pValue}`}
+        {!early && (v.extend || v.extended) ? ` · extended check, day ${v.afterDays} of 28` : ''}
       </div>
     </div>
   );

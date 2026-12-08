@@ -36,7 +36,7 @@ export function Empty({ title, children, action }) {
 
 const VERDICT_TEXT = {
   effective: ['success', 'Fix verified'],
-  not_effective: ['removed', 'Not effective'],
+  not_effective: ['removed', 'No measurable drop'],
   monitoring: ['inprogress', 'Verifying'],
   insufficient_data: ['default', 'Not enough data'],
 };

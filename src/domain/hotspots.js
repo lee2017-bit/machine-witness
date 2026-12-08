@@ -78,30 +78,39 @@ export function newHotspotCandidates(stats, activeHotspotZoneIds) {
 
 /**
  * Before/after evidence for a corrective action recorded at actionTs in a zone.
+ * The day-14 decision is made on exactly 14 days of after-action data, whenever
+ * the scan runs; only a promising-but-inconclusive result looks further, to day 28.
  */
 export function effectivenessFor(events, zone, actionTs, now, opts = {}) {
   const o = { ...STAT_DEFAULTS, ...opts };
   const beforeFrom = actionTs - o.windowDays * DAY;
-  const afterTo = Math.min(now, actionTs + o.windowDays * DAY);
-  let beforeCount = 0;
-  let afterCount = 0;
-  for (const e of events) {
-    if (e.zoneId !== zone.id) continue;
-    if (e.ts >= beforeFrom && e.ts < actionTs) beforeCount++;
-    else if (e.ts >= actionTs && e.ts < afterTo) afterCount++;
-  }
-  const afterDays = Math.max(0, Math.floor((afterTo - actionTs) / DAY));
-  const result = assessEffectiveness(
-    {
-      beforeCount,
-      beforeHours: zone.exposureHoursPerDay * o.windowDays,
-      afterCount,
-      afterHours: zone.exposureHoursPerDay * Math.max(afterDays, 0.0001),
-      afterDays,
-    },
-    o,
-  );
-  return { ...result, afterDays, windowDays: o.windowDays };
+  const elapsedDays = Math.max(0, Math.floor((now - actionTs) / DAY));
+  const assessUpTo = (days, extended) => {
+    const afterTo = Math.min(now, actionTs + days * DAY);
+    let beforeCount = 0;
+    let afterCount = 0;
+    for (const e of events) {
+      if (e.zoneId !== zone.id) continue;
+      if (e.ts >= beforeFrom && e.ts < actionTs) beforeCount++;
+      else if (e.ts >= actionTs && e.ts < afterTo) afterCount++;
+    }
+    const afterDays = Math.min(days, elapsedDays);
+    const result = assessEffectiveness(
+      {
+        beforeCount,
+        beforeHours: zone.exposureHoursPerDay * o.windowDays,
+        afterCount,
+        afterHours: zone.exposureHoursPerDay * Math.max(afterDays, 0.0001),
+        afterDays,
+        extended,
+      },
+      o,
+    );
+    return { ...result, afterDays, windowDays: extended ? o.extendToDays : o.windowDays };
+  };
+  const first = assessUpTo(o.windowDays, false);
+  if (elapsedDays <= o.windowDays || !first.extend) return first;
+  return assessUpTo(o.extendToDays, true);
 }
 
 export { DAY };
