@@ -5,7 +5,7 @@ modules:
       resolver:
         function: resolver
       title: Machine Witness
-      icon: resource:main;radar-icon.svg
+      icon: resource:main;witness-icon.svg
       layout: basic
 
   jira:issueContext:
@@ -15,7 +15,7 @@ modules:
         function: resolver
       title: Machine Witness
       label: Near-miss evidence
-      icon: resource:main;radar-icon.svg
+      icon: resource:main;witness-icon.svg
       displayConditions:
         entityPropertyExists:
           entity: issue
@@ -102,7 +102,7 @@ modules:
       name: Machine Witness Safety Brief
       description: Turns machine-logged close calls and worker reports into a
         toolbox-talk brief, and checks whether corrective actions worked.
-      icon: resource:main;radar-icon.svg
+      icon: resource:main;witness-icon.svg
       prompt: resource:agent-prompt;safety-brief-prompt.md
       conversationStarters:
         - Prepare Monday's toolbox talk from the last 30 days
@@ -192,6 +192,22 @@ modules:
         - list-hotspots
         - check-action-effectiveness
 
+  graph:connector:
+    - key: close-call-connector
+      name: Machine Witness close calls
+      icons:
+        light: https://raw.githubusercontent.com/lee2017-bit/near-miss-radar-docs/main/assets/connector-icon.png
+        dark: https://raw.githubusercontent.com/lee2017-bit/near-miss-radar-docs/main/assets/connector-icon.png
+      capabilities:
+        replicatesPermissions: false
+        syncFidelity: mirror
+        supportsIncrementalSync: false
+      objectTypes:
+        - atlassian:document
+      datasource:
+        onConnectionChange:
+          function: graph-connection-fn
+
   function:
     - key: resolver
       handler: index.handler
@@ -216,6 +232,8 @@ modules:
       handler: index.actionCheckEffectiveness
     - key: action-record
       handler: index.actionRecordAction
+    - key: graph-connection-fn
+      handler: index.graphConnectionChange
 
 resources:
   - key: main
@@ -231,6 +249,9 @@ permissions:
     - read:servicedesk-request
     - read:requesttype:jira-service-management
     - write:requesttype:jira-service-management
+    - read:object:jira
+    - write:object:jira
+    - delete:object:jira
 
 app:
   id: ari:cloud:ecosystem::app/e49ff9dc-a7eb-470d-9114-aaf14692d3d1

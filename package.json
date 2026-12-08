@@ -13,10 +13,11 @@
     "study": "node tools/study/verification-study.mjs 10000 --md"
   },
   "dependencies": {
-    "@forge/api": "^8.5.0",
+    "@forge/api": "^8.6.0",
     "@forge/kvs": "^2.1.2",
     "@forge/realtime": "^1.0.3",
     "@forge/resolver": "^2.0.2",
-    "@forge/sql": "^4.0.10"
+    "@forge/sql": "^4.0.10",
+    "@forge/teamwork-graph": "^5.4.2"
   }
 }

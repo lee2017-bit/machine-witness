@@ -12,6 +12,17 @@ import { VERDICT } from './domain/stats.js';
 import { planScan, buildDashboard, buildHotspotDetail, buildSafetyBrief, hotspotSummary, findZone, buildZoneHistory } from './domain/engine.js';
 import { buildHistory, DEMO_ACTIONS, liveEvent } from './domain/simulate.js';
 import { newSecret } from './domain/signing.js';
+import { syncGraph } from './graph.js';
+
+// The Teamwork Graph copy is a convenience: a failure there must never break a scan.
+async function syncGraphQuietly(now) {
+  try {
+    return await syncGraph(now);
+  } catch (err) {
+    console.warn('graph sync failed', err && err.message);
+    return { error: 'graph sync failed' };
+  }
+}
 
 export const FEED_CHANNEL = 'nmr-feed';
 const CONFIG_KEY = 'config';
@@ -125,6 +136,7 @@ export async function installDemo({ projectId }, now = Date.now()) {
     created.push(issue.key);
   }
   await notify({ kind: 'reset' });
+  await syncGraphQuietly(now);
   return { events: history.length, hotspotIssues: created, project: project.key };
 }
 
@@ -183,7 +195,8 @@ export async function scan(now = Date.now(), { scheduled = false } = {}) {
     verified.push({ zoneId: h.zoneId, issueKey: h.issueKey, verdict: r.verdict });
   }
   if (raised.length || verified.length) await notify({ kind: 'hotspots' });
-  return { raised, verified };
+  const graphSync = await syncGraphQuietly(now);
+  return { raised, verified, graph: graphSync };
 }
 
 export async function recordAction({ hotspotId, issueKey, actionText }, now = Date.now()) {

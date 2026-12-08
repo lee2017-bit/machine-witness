@@ -6,6 +6,7 @@ import api, { route, webTrigger, getAppContext } from '@forge/api';
 const Resolver = ResolverModule.default || ResolverModule;
 import * as service from './service.js';
 import * as jira from './jira.js';
+import { onConnectionChange, syncGraph, graphStatus } from './graph.js';
 import { verify, verifyAny, header } from './domain/signing.js';
 
 // ---------------- UI resolvers ----------------
@@ -198,6 +199,12 @@ export async function ingest(request) {
   }
 }
 
+// ---------------- Teamwork Graph connector ----------------
+
+export async function graphConnectionChange(request) {
+  return onConnectionChange(request);
+}
+
 // ---------------- Scheduled scan ----------------
 
 export async function scheduledScan() {
@@ -218,6 +225,8 @@ const OPS = {
   },
   'install-demo': (b) => service.installDemo({ projectId: b.project }),
   scan: () => service.scan(),
+  'graph-sync': () => syncGraph(),
+  'graph-status': () => graphStatus(),
   'record-action': (b) => service.recordAction({ issueKey: b.issueKey, actionText: b.actionText }),
   brief: () => service.safetyBrief(),
   hotspots: () => service.listHotspotSummaries(),
