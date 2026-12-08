@@ -8,7 +8,9 @@
   "scripts": {
     "test": "node --test test/*.test.js",
     "build:ui": "npm --prefix static/radar run build",
-    "lint": "forge lint"
+    "lint": "forge lint",
+    "test:bridge": "cd tools/robot_bridge && python3 -m unittest test_nmr_core",
+    "study": "node tools/study/verification-study.mjs 10000 --md"
   },
   "dependencies": {
     "@forge/api": "^8.5.0",

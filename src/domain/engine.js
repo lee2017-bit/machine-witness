@@ -72,7 +72,7 @@ export function buildHotspotDetail({ plant, hotspot, events, now }) {
         else human++;
       }
     }
-    days.push({ day: -d, machine, human });
+    days.push({ day: 0 - d, machine, human }); // 0 - d avoids -0 for today
   }
   const live = hotspot.actionTs ? effectivenessFor(zoneEvents, zone, hotspot.actionTs, now) : null;
   const matches = matchReports(events.filter((e) => e.ts >= now - 46 * DAY && e.ts <= now));
