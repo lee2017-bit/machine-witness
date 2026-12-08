@@ -13,9 +13,11 @@ Near-Miss Radar is an Atlassian Forge app for Jira. Robots and forklifts already
 
 Built for Atlassian Codegeist 2026 (Apps for Specialized Industries).
 
-Code: https://github.com/lee2017-bit/near-miss-radar
-Docs and support: https://github.com/lee2017-bit/near-miss-radar-docs
+Docs, setup and support: https://github.com/lee2017-bit/near-miss-radar-docs
 
-The plant, zones and numbers shown are a fictional demo site. The accident triangle is from H. W. Heinrich, Industrial Accident Prevention (1931), used as a rule of thumb.
-Narration: AI-generated voice (OpenAI text-to-speech). No music.
+Notes
+- The plant, zones and numbers are a fictional demo site. App scenes were recorded in the app's local preview mode with demo data.
+- Robot footage comes from two earlier projects of mine (TwinPulse, and my Robotics Crossover Contest 2026 entry). In the bridge shot, the protective-stop event is produced by the real bridge code from replayed LiDAR ranges and sent to the live app.
+- The accident triangle is from H. W. Heinrich, Industrial Accident Prevention (1931), used as a rule of thumb.
+- Narration: AI-generated voice (OpenAI text-to-speech). No music.
 ```
