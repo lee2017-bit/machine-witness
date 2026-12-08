@@ -2,7 +2,7 @@
 
 Machine Witness closes a hotspot work item when a corrective action measurably cut close calls, and reopens it when it did not. A wrong "it worked" is the worse error: the team stops looking at a hazard that is still there. This study measures how often each verdict is wrong, using the app's own decision code.
 
-**Reproduce:** `node tools/study/verification-study.mjs 10000 --md` (seeded; the same command prints the same tables). A smaller version runs in the test suite on every change (`test/verification-study.test.js`).
+**Reproduce:** `node tools/study/verification-study.mjs 10000 --md` (seeded; the same command prints the same tables). A smaller version runs in the test suite on every change (`test/verification.test.js`).
 
 ## Method
 

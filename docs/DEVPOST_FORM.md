@@ -9,7 +9,7 @@ Field names on Devpost may differ slightly; the content is all here.
 | Thumbnail | `docs/marketplace/devpost-thumbnail-1500x1000.png` (3:2) |
 | About the project (story) | `docs/SUBMISSION_DRAFT.md`, from "## Inspiration" through "## What's next" |
 | Built with | `atlassian-forge`, `jira`, `jira-service-management`, `rovo`, `mcp`, `teamwork-graph`, `forge-sql`, `react`, `javascript`, `ros2`, `python` |
-| Try it out links | Installation link (from `docs/SUBMISSION_DRAFT.md` → Links), https://github.com/lee2017-bit/machine-witness-docs (public docs, setup, open SKILL.md), plus https://github.com/lee2017-bit/machine-witness only if the code repository is public |
+| Try it out links | https://github.com/lee2017-bit/machine-witness-docs (public docs, setup, open SKILL.md) and https://github.com/lee2017-bit/machine-witness (source code, public) |
 | Video demo link | https://youtu.be/37bvrRC-Q9g |
 | Image gallery | `docs/marketplace/highlight-1-radar.png` (Witness board), `docs/media/gallery-match.png`, `docs/marketplace/highlight-3-verify.png`, `docs/media/gallery-verification-study.png`, `docs/media/gallery-teamwork-graph.png`, `docs/media/gallery-architecture.png`, `docs/marketplace/screenshot-worker-portal.png` |
 | Category | Apps for Specialized Industries |
