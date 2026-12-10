@@ -17,7 +17,7 @@ Docs, setup and support: https://github.com/lee2017-bit/machine-witness-docs
 
 Notes
 - The plant, zones and numbers are a fictional demo site. App scenes were recorded in the app's local preview mode with demo data. The Teamwork Graph scene shows a real screenshot from the demo site's Atlassian Administration.
-- Robot footage comes from two earlier projects of mine (TwinPulse, and my Robotics Crossover Contest 2026 entry). In the bridge shot, the protective-stop event is produced by the real bridge code from replayed LiDAR ranges and sent to the live app.
+- The robot footage is my own TurtleBot3, recorded earlier and sped up. In the bridge shot, the protective-stop event is produced by the real bridge code from replayed LiDAR ranges and sent to the live app.
 - The accident triangle is from H. W. Heinrich, Industrial Accident Prevention (1931), used as a rule of thumb.
 - Narration: AI-generated voice (OpenAI text-to-speech). No music.
 ```

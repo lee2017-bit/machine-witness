@@ -2,7 +2,7 @@
 
 목표: TurtleBot3가 "사람(또는 골판지 벽)" 앞에서 멈추면, 몇 초 안에 Jira의 Machine Witness 평면도 B7 구역에 점이 깜빡이는 장면을 찍는다.
 
-로봇 쪽 코드는 표준 라이브러리만 쓰는 Python 파일 2개(`tools/robot_bridge/nmr_core.py`, `nmr_bridge.py`)이고, TwinPulse 코드와는 독립적이다.
+로봇 쪽 코드는 표준 라이브러리만 쓰는 Python 파일 2개(`tools/robot_bridge/nmr_core.py`, `nmr_bridge.py`)이고, 다른 로봇 프로젝트 코드와는 독립적이다.
 
 ## 0. 준비물 체크
 - [ ] TurtleBot3 Burger, 배터리 충전, 로봇 PC(라즈베리파이)와 같은 네트워크에 있는 노트북/PC
@@ -49,7 +49,7 @@ python3 nmr_bridge.py --device TB3-01 --offset 36 18 --stop-distance 0.35 --enfo
 # 터미널 C: 수동 주행
 ros2 run turtlebot3_teleop teleop_keyboard
 ```
-- **ROS 2 Jazzy처럼 속도 메시지가 `TwistStamped`이면** `--twist-stamped`를 붙인다. 속도 토픽 이름이 다르면(예: TwinPulse의 `guarded_cmd_vel`) `--cmd-topic guarded_cmd_vel`로 지정한다. 확인: `ros2 topic info /cmd_vel`
+- **ROS 2 Jazzy처럼 속도 메시지가 `TwistStamped`이면** `--twist-stamped`를 붙인다. 속도 토픽 이름이 다르면(예: `guarded_cmd_vel`) `--cmd-topic guarded_cmd_vel`로 지정한다. 확인: `ros2 topic info /cmd_vel`
 - 기본은 관찰 전용이다. `--enforce-stop`을 붙이면 전방 35 cm 안에 무언가 들어올 때 정지 명령(속도 0)을 한 번 보낸다. 안전 기능이 아니라 데모용이니 반드시 낮은 속도로 주행한다.
 - 이벤트가 나가면 터미널 B에 `protective stop at {...}`과 `sent ... -> HTTP 202`가 찍힌다.
 

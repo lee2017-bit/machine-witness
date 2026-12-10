@@ -47,9 +47,9 @@ def build(seg):
         reg = FONT.replace('Bold', 'Regular')
         def lab(text):
             return f"drawtext=fontfile={reg}:text='{text}':fontsize=26:fontcolor=white:box=1:boxcolor=0x0B0F14@0.78:boxborderw=12:x=36:y=h-th-30"
-        run(['-ss', '104', '-t', f'{t1:.2f}', '-i', 'clips/twinpulse.mp4', '-vf', 'crop=1180:664:20:146,scale=1920:1080,' + lab('My TurtleBot3 on a real run · footage from my TwinPulse project, sped up')] + ENC + ['seg/s2p1.mp4'])
+        run(['-ss', '104', '-t', f'{t1:.2f}', '-i', 'clips/twinpulse.mp4', '-vf', 'crop=1180:664:20:146,scale=1920:1080,' + lab('My TurtleBot3 on a real run · sped up')] + ENC + ['seg/s2p1.mp4'])
         speed = 18.0 / t2
-        run(['-ss', '17', '-t', '18', '-i', 'clips/contest-40s.mp4', '-vf', f'setpts=PTS/{speed:.4f},scale=1920:1080,' + lab('Real person · real TurtleBot3 LiDAR (right) · from my Robotics Crossover Contest entry, sped up').replace('y=h-th-30', 'y=30'), '-t', f'{t2:.2f}'] + ENC + ['seg/s2p2.mp4'])
+        run(['-ss', '17', '-t', '18', '-i', 'clips/contest-40s.mp4', '-vf', f'setpts=PTS/{speed:.4f},scale=1920:1080,' + lab('Real person · real TurtleBot3 LiDAR view (right) · sped up').replace('y=h-th-30', 'y=30'), '-t', f'{t2:.2f}'] + ENC + ['seg/s2p2.mp4'])
         run(['-i', 'clips/s2-term.webm', '-t', f'{t3:.2f}', '-vf', 'scale=1920:1080,tpad=stop_mode=clone:stop_duration=5'] + ENC + ['seg/s2p3.mp4'])
         center('clips/s2-live.webm', t4, 'seg/s2p4-raw.mp4', start=4)
         run(['-i', 'seg/s2p4-raw.mp4', '-vf', lab('Witness board in local preview mode · simulated feed')] + ENC + ['seg/s2p4.mp4'])
