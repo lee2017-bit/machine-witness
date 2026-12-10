@@ -6,7 +6,7 @@
 
 Atlassian Forge app for Jira · Codegeist 2026 · Apps for Specialized Industries (manufacturing and warehouse EHS)
 
-- Demo video: https://youtu.be/37bvrRC-Q9g
+- Demo video: https://youtu.be/IVO1lasFPtU
 - Setup for judges: [docs/JUDGE_SETUP.md](docs/JUDGE_SETUP.md)
 - Public docs, privacy policy and support: https://github.com/lee2017-bit/machine-witness-docs
 - Sources for every number in the submission: [docs/SOURCES.md](docs/SOURCES.md)
