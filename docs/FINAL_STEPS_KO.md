@@ -9,7 +9,7 @@
 - 파일: 채팅으로 보낸 `machine-witness-final.mp4` (3분 17초)
 - 제목, 설명, 설정은 `docs/video/YOUTUBE.md`에 있습니다.
 - **공개(Public)**로 올리고, 시청자층은 "아동용 아님"을 고르세요.
-- 완료: https://youtu.be/IVO1lasFPtU (12/10 다시 올림: 로봇 장면 라벨에서 출처 이름을 뺀 판. 그 전 판 37bvrRC-Q9g는 비공개로 바꿀 것)
+- 완료: https://youtu.be/IVO1lasFPtU (12/10 다시 올림: 로봇 장면 라벨에서 출처 이름을 뺀 판. Devpost 링크 교체 완료, 이전 판들은 비공개)
 
 ## ② Devpost 수정 (20분)
 
