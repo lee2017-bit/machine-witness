@@ -20,7 +20,7 @@
       "dur": 23,
       "src": "robot3",
       "text": "The machines already notice. This is my robot, and its LiDAR sees people's feet. When feet come too close, the robot bridge logs a protective stop and sends Machine Witness, a Forge app for Jira, a signed event. It lands on the floor plan in real time.",
-      "head": "A real robot logs a real close call"
+      "head": "Machines already see the close calls people miss"
     },
     {
       "id": "s3",
@@ -73,8 +73,7 @@
       "dur": 17,
       "src": "rovo",
       "text": "On Monday, the Rovo agent writes the toolbox talk from the same numbers, and only those numbers. The same tools are available to any agent through the Atlassian MCP server.",
-      "head": "Rovo writes the toolbox talk from the same numbers",
-      "live": true
+      "live": false
     },
     {
       "id": "s7b",

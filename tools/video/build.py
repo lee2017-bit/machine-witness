@@ -105,7 +105,7 @@ def build(seg):
                chain=f'setpts=PTS/{speed:.4f},scale=1920:1080,' + lab('Real person · my robot’s LiDAR view (right) · sped up', top=True))
         framed(['-i', 'clips/s2-term.webm'], t3, 'seg/s2p3.mp4', head, chain='scale=1920:1080')
         # events start streaming 3.5 s after the click; 1.5x speed keeps them coming every second or so
-        framed(cut('jira-board.mp4', 9.6, t4 * 1.5 + 0.5), t4, 'seg/s2p4.mp4', 'Its event lands on the board in Jira, live', True,
+        framed(cut('jira-board.mp4', 9.6, t4 * 1.5 + 0.5), t4, 'seg/s2p4.mp4', 'Machine events land on the board in Jira, live', True,
                chain='setpts=PTS/1.5,' + zoom(1920, 1080, 980, 700, 1.25, 0.3, 2.0) + ',' + lab('Simulated shift feed · 1.5× speed'))
         concat(['seg/s2p1.mp4', 'seg/s2p2.mp4', 'seg/s2p3.mp4', 'seg/s2p4.mp4'], o)
     elif src == 'portal':
@@ -113,7 +113,7 @@ def build(seg):
         framed(cut('jira-portal.mp4', 1.8, 8.9), 8.9, 'seg/s3a.mp4', head, live, portrait=True,
                chain='crop=860:960:0:620,' + kfzoom([(0, 1.0, 430, 480), (8.9, 1.18, 430, 560)], ow=870, oh=972))
         # zone poster links (crop to the Worker reports card; the ingest URL in the next card stays out of frame)
-        framed(cut('jira-posters.mp4', 0.5, d - 8.9), d - 8.9, 'seg/s3b-posters.mp4', head, live, chain=kfzoom([(0, 2.4, 1450, 830), (d - 8.9, 2.65, 1450, 860)]))
+        framed(cut('jira-posters.mp4', 0.5, d - 8.9), d - 8.9, 'seg/s3b-posters.mp4', head, live, chain='drawbox=x=1188:y=734:w=534:h=82:color=0xF4F5F7@1:t=fill,' + kfzoom([(0, 2.4, 1450, 830), (d - 8.9, 2.65, 1450, 860)]))
         concat(['seg/s3a.mp4', 'seg/s3b-posters.mp4'], o)
     elif src == 'match':
         framed(cut('jira-match.mp4', 0, d), d, o, head, live, chain=zoom(1920, 1080, 430, 560, 1.9, 1.0, 7.5))
@@ -121,7 +121,8 @@ def build(seg):
         # jump cuts skip the waits: the scan running, then the panel loading
         framed(cut('jira-scan.mp4', 2.0, 3.5), 3.5, 'seg/s4a.mp4', head, live, chain='scale=1920:1080')
         framed(cut('jira-scan.mp4', 8.3, 3.7), 3.7, 'seg/s4b.mp4', head, live, chain=zoom(1920, 1080, 560, 330, 1.45, 0.2, 1.4))
-        framed(cut('jira-panel.mp4', 2.0, 4.0), 4.0, 'seg/s4c.mp4', head, live, chain=zoom(3200, 1800, 2600, 900, 2.2, 1.6, 3.4))
+        # starts zoomed on the panel: the Details block above it (assignee) never shows
+        framed(cut('jira-panel.mp4', 2.0, 4.0), 4.0, 'seg/s4c.mp4', head, live, chain=zoom(3200, 1800, 2600, 1150, 2.2, 0, 0.01))
         framed(cut('jira-panel.mp4', 10.0, d - 11.2), d - 11.2, 'seg/s4d.mp4', head, live,
                chain=kfzoom([(0, 2.2, 2600, 900), (d - 11.2, 2.45, 2600, 1080)]))
         concat(['seg/s4a.mp4', 'seg/s4b.mp4', 'seg/s4c.mp4', 'seg/s4d.mp4'], o)

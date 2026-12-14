@@ -23,7 +23,7 @@ const archSvg = `<svg class="dg" viewBox="0 0 960 470" style="width:1720px">${ar
  ${box(740, 40, 190, 56, 'Jira work items', 'create, comment, close, reopen')}
  ${box(740, 120, 190, 56, 'Witness board', 'Forge Realtime')}
  ${box(740, 200, 190, 56, 'Evidence panel', 'next to the work item')}
- ${box(740, 280, 190, 56, 'Rovo agent + MCP', '4 read actions, 1 write')}
+ ${box(740, 280, 190, 56, 'Rovo agent + MCP', 'agent 5 actions · MCP 5 tools')}
  ${box(740, 360, 190, 56, 'Teamwork Graph', 'connector: zone logs for Rovo')}
  ${ln(170, 98, 276, 98)}${ln(170, 328, 276, 328)}${ln(365, 356, 365, 386)}
  ${ln(450, 112, 536, 216)}${ln(450, 412, 536, 288)}${ln(595, 220, 595, 130)}${ln(680, 90, 736, 70)}
@@ -51,13 +51,10 @@ const cards = {
   'stat.png': `<div style="position:absolute;inset:0;background:#0C2D5E;color:#fff;display:flex;flex-direction:column;justify-content:center;padding:0 180px;gap:36px"><div style="font:700 88px/1.15 'Inter Display',Inter;letter-spacing:-.02em">73 U.S. workers died in<br>forklift incidents in 2022.</div><div style="font:400 30px Inter;color:#9DBDF0">U.S. Bureau of Labor Statistics, Census of Fatal Occupational Injuries</div></div>`,
   'robot-placeholder.png': `<div class="ph" style="background:#fff;width:960px"><span class="tag">PLACEHOLDER · ROBOT TAKE</span><div class="big" style="font-size:48px">TurtleBot3 at the<br>cardboard rack corner</div><div class="sub" style="font-size:26px">A person steps out, the LiDAR front arc trips, the robot stops. Film in December with the bridge running (observe-only).</div></div>`,
   'rovo-placeholder.png': `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><div style="width:1240px;background:#fff;border-radius:16px;box-shadow:0 12px 40px rgba(9,30,66,.16);padding:40px 52px;display:flex;flex-direction:column;gap:16px">
-     <div style="font:600 20px Inter;color:#626F86;letter-spacing:.04em">ROVO · SAFETY BRIEF AGENT · real answer on the demo site (excerpt, Nov 2026, before the app was renamed)</div>
+     <div style="font:600 20px Inter;color:#626F86;letter-spacing:.04em">ROVO · SAFETY BRIEF AGENT · real answer on the demo site (excerpt, Nov 2026, before the app was renamed; lines with numbers from an earlier demo dataset left out)</div>
      <div style="font:600 23px Inter;color:#44546F">Prepare Monday's toolbox talk from the last 30 days of near misses.</div>
      <div style="font:700 28px Inter">Toolbox Talk: Near-Miss Safety Brief</div>
-     <div style="font:400 22px/1.5 Inter"><b>C2 Canteen Walkway Crossing:</b> This is our highest-risk zone with 16 close calls (8.89 per 100h), which is 8.4x the site median. Despite repainting the crossing, the risk remains high.</div>
-     <div style="font:400 22px/1.5 Inter"><b>B7 Rack Aisle 7 Blind Corner:</b> This zone is severely under-reported: machines logged 16 incidents, but only 2 were reported by people.</div>
-     <div style="font:400 22px/1.5 Inter"><b>What Changed.</b> We installed dock-door traffic lights and a pedestrian hold line at A1 Receiving Dock. This action was effective, reducing the near-miss rate by 89%.</div>
-     <div style="font:italic 400 22px/1.5 Inter;border-left:4px solid #E2A400;padding-left:16px">"At the B7 blind corner, machines are logging 8x more close calls than you are reporting—what is happening at that corner that the sensors see but we aren't talking about?"</div></div></div>`,
+     <div style="font:400 22px/1.5 Inter"><b>What Changed.</b> We installed dock-door traffic lights and a pedestrian hold line at A1 Receiving Dock. This action was effective, reducing the near-miss rate by 89%.</div></div></div>`,
   'study.png': `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><div style="width:1500px;background:#fff;border-radius:16px;box-shadow:0 12px 40px rgba(9,30,66,.16);padding:52px 64px;display:flex;flex-direction:column;gap:30px">
      <div style="font:600 20px Inter;color:#626F86;letter-spacing:.08em">MEASURED, NOT CLAIMED</div>
      <div style="font:700 52px/1.15 Inter;letter-spacing:-.01em">We tested the fix check itself.</div>
