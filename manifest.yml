@@ -168,10 +168,9 @@ modules:
       name: Get measured fix record
       function: action-fixes
       actionVerb: GET
-      description: Corrective actions on this site that already have a final verdict
-        from the before/after rate test - what measurably reduced close calls and
-        what did not, with the change and p-value. Optionally flags fixes from the
-        same kind of zone. Use it before suggesting a fix.
+      description: Fixes on this site with a final before/after verdict - what
+        measurably cut close calls and what did not, with the change and p-value.
+        Call it before suggesting a fix for a zone.
       inputs:
         zone:
           title: Zone
