@@ -11,8 +11,8 @@
       "id": "s1",
       "dur": 11,
       "src": "opening",
-      "text": "On this site, robots and forklifts flagged fifteen close calls at one blind corner last month. People reported one.",
-      "head": "Machines logged 15 close calls here. People reported 1.",
+      "text": "On this demo site, robots and forklifts logged sixty-six close calls last month. People reported seventeen.",
+      "head": "Machines logged 66 close calls. People reported 17.",
       "live": true
     },
     {
@@ -80,7 +80,9 @@
       "id": "s7b",
       "dur": 15,
       "src": "graph",
-      "text": "A Teamwork Graph connector sends every zone's close-call log to Teamwork Graph, so Rovo Search and Chat can find it. The machines' testimony becomes company knowledge."
+      "text": "A Teamwork Graph connector sends every zone's close-call log to Teamwork Graph, so Rovo Search and Chat can find it. The machines' testimony becomes company knowledge.",
+      "head": "Rovo finds the machines’ log through Teamwork Graph",
+      "live": true
     },
     {
       "id": "s8",

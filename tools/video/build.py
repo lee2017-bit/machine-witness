@@ -39,72 +39,75 @@ def framed(inputs, d, out, head='', live=False, chain='', portrait=False):
                f"x=w-tw-108:y=36")
     run(['-f', 'lavfi', '-t', str(d), '-i', f'color=c={NAVY}:s=1920x1080:r={FPS}'] + inputs + ['-filter_complex', fc] + ENC + [out])
 
+def zoom(W, H, cx, cy, Z, t0, t1, ow=1728, oh=972):
+    """Video zoom from the full frame to Z around (cx, cy) between t0 and t1 seconds (smoothstep), output ow x oh."""
+    p = f"min(max((on/{FPS}-{t0})/{max(t1 - t0, 0.01)},0),1)"
+    p = f"({p})*({p})*(3-2*({p}))"
+    z = f"1+{Z - 1}*{p}"
+    x = f"max(0,min(iw-iw/zoom,(iw/2+({cx}-iw/2)*{p})-iw/zoom/2))"
+    y = f"max(0,min(ih-ih/zoom,(ih/2+({cy}-ih/2)*{p})-ih/zoom/2))"
+    return f"fps={FPS},zoompan=z='{z}':x='{x}':y='{y}':d=1:s={ow}x{oh}:fps={FPS}"
+
+def cut(clip, start, dur):
+    return ['-ss', str(start), '-t', str(dur), '-i', f'clips/{clip}']
+
+def concat(parts, out):
+    open('seg/_list.txt', 'w').write(''.join(f"file '{os.path.basename(x)}'\n" for x in parts))
+    run(['-f', 'concat', '-safe', '0', '-i', 'seg/_list.txt', '-c', 'copy', out])
+
 def build(seg):
     d, o = seg['dur'], f"seg/{seg['id']}.mp4"
     n = d * FPS
-    src = seg['src']
-    if src in ('opening', 'match'):
-        # zoom from the full screen into a focus point recorded by cards.cjs
-        f = json.load(open('cards/focus.json'))['radar-open' if src == 'opening' else 'match']
-        zmax = 1.15 if src == 'opening' else 0.7
-        p = f"min(on/{n*0.6},1)"
-        z = f"zoompan=z='1+{zmax}*{p}':x='(1920+({2*f['x']}-1920)*{p})-iw/zoom/2':y='(1080+({2*f['y']}-1080)*{p})-ih/zoom/2':d={n}:s=1920x1080:fps={FPS}"
-        vf = f"scale=3840:2160,{z}"
-        if src == 'opening':
-            vf += f",drawtext=fontfile={FONT}:text='Machines 15   ·   People 1':fontsize=72:fontcolor=white:box=1:boxcolor=0x172B4D@0.85:boxborderw=28:x=(w-tw)/2:y=h*0.12:enable='gte(t,4)'"
-        img = 'cards/radar-open.png' if src == 'opening' else 'cards/match.png'
-        run(['-loop', '1', '-i', img, '-vf', vf, '-t', str(d)] + ENC + [o])
-    elif src == 'heinrich':
+    src, head, live = seg['src'], seg.get('head', ''), seg.get('live', False)
+    if src == 'heinrich':
         still('cards/heinrich.png', d, o)
-    elif src == 'stat':
-        still('cards/stat.png', d, o)
-    elif src in ('study', 'graph'):
-        run(['-loop', '1', '-i', f'cards/{src}.png', '-vf', f"scale=3840:2160,zoompan=z='1+0.04*on/{n}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d={n}:s=1920x1080:fps={FPS}", '-t', str(d)] + ENC + [o])
+    elif src == 'study':
+        run(['-loop', '1', '-i', 'cards/study.png', '-vf', f"scale=3840:2160,zoompan=z='1+0.04*on/{n}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d={n}:s=1920x1080:fps={FPS}", '-t', str(d)] + ENC + [o])
+    elif src == 'arch':
+        still('cards/arch.png', d, o)
+    elif src == 'opening':
+        # the real board before the simulated shift starts, zooming into the witness gap
+        framed(cut('jira-board.mp4', 0, 6.3), d, o, head, live, chain=zoom(1920, 1080, 600, 330, 1.55, 1.5, 4.5))
     elif src == 'robot3':
-        # four shots timed to the narration: robot driving, real feet + LiDAR, bridge log, radar
+        # four shots timed to the narration: robot driving, real feet + LiDAR, bridge log, the board in Jira
         A = audio_len(seg) or (d - 2)
         lead = T.get('voice', {}).get('lead', 0.5)
         t1 = lead + A * 51 / 254; t2 = A * 98 / 254; t3 = A * 65 / 254; t4 = d - t1 - t2 - t3
         reg = FONT.replace('Bold', 'Regular')
-        def lab(text):
-            return f"drawtext=fontfile={reg}:text='{text}':fontsize=26:fontcolor=white:box=1:boxcolor=0x0B0F14@0.78:boxborderw=12:x=36:y=h-th-30"
-        run(['-ss', '104', '-t', f'{t1:.2f}', '-i', 'clips/twinpulse.mp4', '-vf', 'crop=1180:664:20:146,scale=1920:1080,' + lab('My TurtleBot3 on a real run · sped up')] + ENC + ['seg/s2p1.mp4'])
+        def lab(text, top=False):
+            return (f"drawtext=fontfile={reg}:text='{text}':fontsize=28:fontcolor=white:box=1:boxcolor=0x0B0F14@0.78:boxborderw=12:"
+                    f"x=30:y={'30' if top else 'h-th-30'}")
+        framed(['-ss', '104', '-t', f'{t1:.2f}', '-i', 'clips/twinpulse.mp4'], t1, 'seg/s2p1.mp4', head,
+               chain='crop=1180:664:20:146,scale=1920:1080,' + lab('My robot on a real run · sped up'))
         speed = 18.0 / t2
-        run(['-ss', '17', '-t', '18', '-i', 'clips/contest-40s.mp4', '-vf', f'setpts=PTS/{speed:.4f},scale=1920:1080,' + lab('Real person · real TurtleBot3 LiDAR view (right) · sped up').replace('y=h-th-30', 'y=30'), '-t', f'{t2:.2f}'] + ENC + ['seg/s2p2.mp4'])
-        run(['-i', 'clips/s2-term.webm', '-t', f'{t3:.2f}', '-vf', 'scale=1920:1080,tpad=stop_mode=clone:stop_duration=5'] + ENC + ['seg/s2p3.mp4'])
-        center('clips/s2-live.webm', t4, 'seg/s2p4-raw.mp4', start=4)
-        run(['-i', 'seg/s2p4-raw.mp4', '-vf', lab('Witness board in local preview mode · simulated feed')] + ENC + ['seg/s2p4.mp4'])
-        open('seg/s2list.txt', 'w').write(''.join(f"file 's2p{i}.mp4'\n" for i in range(1, 5)))
-        run(['-f', 'concat', '-safe', '0', '-i', 'seg/s2list.txt', '-c', 'copy', o])
-    elif src == 'robot2':
-        src_a = 'clips/s2-robot-real.mp4' if os.path.exists('clips/s2-robot-real.mp4') else 'clips/s2-robot.webm'
-        center(src_a, 14.5, 'seg/s2a.mp4')
-        lab = 'Radar in local preview mode · simulated feed'
-        center('clips/s2-live.webm', d - 14.5, 'seg/s2b-raw.mp4', start=4)
-        run(['-i', 'seg/s2b-raw.mp4', '-vf', f"drawtext=fontfile={FONT.replace('Bold','Regular')}:text='{lab}':fontsize=26:fontcolor=white:box=1:boxcolor=0x172B4D@0.75:boxborderw=12:x=36:y=h-th-30"] + ENC + ['seg/s2b.mp4'])
-        open('seg/s2list.txt', 'w').write("file 's2a.mp4'\nfile 's2b.mp4'\n")
-        run(['-f', 'concat', '-safe', '0', '-i', 'seg/s2list.txt', '-c', 'copy', o])
-    elif src == 'live':
-        center('clips/s2-live.webm', d, o)
-    elif src == 'robot':
-        fc = (f"[0:v]scale=960:1080[l];[1:v]crop=1120:750:0:290,scale=960:-2,pad=960:1080:0:(oh-ih)/2:color={BG},"
-              f"tpad=stop_mode=clone:stop_duration={d}[r];[l][r]hstack=inputs=2,trim=duration={d}")
-        run(['-loop', '1', '-t', str(d), '-i', 'cards/robot-placeholder.png', '-i', 'clips/s2-live.webm', '-filter_complex', fc] + ENC + [o])
+        framed(['-ss', '17', '-t', '18', '-i', 'clips/contest-40s.mp4'], t2, 'seg/s2p2.mp4', head,
+               chain=f'setpts=PTS/{speed:.4f},scale=1920:1080,' + lab('Real person · my robot’s LiDAR view (right) · sped up', top=True))
+        framed(['-i', 'clips/s2-term.webm'], t3, 'seg/s2p3.mp4', head, chain='scale=1920:1080')
+        framed(cut('jira-board.mp4', 6.0, t4 + 0.5), t4, 'seg/s2p4.mp4', 'Its event lands on the board in Jira, live', True,
+               chain=zoom(1920, 1080, 980, 700, 1.25, 0.5, 2.5))
+        concat(['seg/s2p1.mp4', 'seg/s2p2.mp4', 'seg/s2p3.mp4', 'seg/s2p4.mp4'], o)
     elif src == 'portal':
-        center('clips/s3-portal.webm', d, o, h=1000)
+        # phone-size portal take; the form above the floor plan (owner's name and e-mail) is cropped off
+        framed(['-i', 'clips/jira-portal.mp4'], d, o, head, live, chain='crop=860:960:0:620', portrait=True)
+    elif src == 'match':
+        framed(cut('jira-match.mp4', 0, d), d, o, head, live, chain=zoom(1920, 1080, 430, 560, 1.9, 1.5, 4.5))
     elif src == 'scan':
-        center('clips/s4-scan.webm', 8, 'seg/s4a.mp4')
-        center('clips/s4-panel.webm', d - 8, 'seg/s4b.mp4')
-        open('seg/s4list.txt', 'w').write("file 's4a.mp4'\nfile 's4b.mp4'\n")
-        run(['-f', 'concat', '-safe', '0', '-i', 'seg/s4list.txt', '-c', 'copy', o])
+        framed(cut('jira-scan.mp4', 2.0, 9.5), 9.5, 'seg/s4a.mp4', head, live, chain=zoom(1920, 1080, 560, 330, 1.45, 6.0, 7.5))
+        framed(cut('jira-panel.mp4', 2.0, d - 9.5), d - 9.5, 'seg/s4b.mp4', head, live, chain=zoom(3200, 1800, 2600, 900, 2.2, 1.5, 3.5))
+        concat(['seg/s4a.mp4', 'seg/s4b.mp4'], o)
     elif src == 'verify':
-        center('clips/s5-verify.webm', d, o, start=3)
+        framed(cut('jira-scan.mp4', 15.0, d), d, o, head, live, chain='scale=1920:1080')
     elif src == 'record':
-        center('clips/s6-record.webm', d, o)
+        framed(cut('jira-record.mp4', 1.5, d), d, o, head, live, chain=zoom(3200, 1800, 2600, 1000, 2.2, 0, 0.01))
     elif src == 'rovo':
-        run(['-loop', '1', '-i', 'cards/rovo-placeholder.png', '-vf', f"scale=3840:2160,zoompan=z='1+0.06*on/{n}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d={n}:s=1920x1080:fps={FPS}", '-t', str(d)] + ENC + [o])
-    elif src == 'arch':
-        still('cards/arch.png', d, o)
+        if os.path.exists('clips/owner-rovo.mp4'):
+            framed(['-i', 'clips/owner-rovo.mp4'], d, o, head, live, chain='scale=1920:1080')
+        else:
+            run(['-loop', '1', '-i', 'cards/rovo-placeholder.png', '-vf', f"scale=3840:2160,zoompan=z='1+0.06*on/{n}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d={n}:s=1920x1080:fps={FPS}", '-t', str(d)] + ENC + [o])
+    elif src == 'graph':
+        framed(cut('jira-graph.mp4', 10.5, 3.0), 3.0, 'seg/s7ba.mp4', head, live, chain='crop=560:880:1375:120', portrait=True)
+        framed(cut('jira-graph.mp4', 58.0, d - 3.0), d - 3.0, 'seg/s7bb.mp4', head, live, chain='crop=560:880:1375:120', portrait=True)
+        concat(['seg/s7ba.mp4', 'seg/s7bb.mp4'], o)
     if seg.get('label'):
         tmp = o.replace('.mp4', '-raw.mp4'); os.replace(o, tmp)
         lab = seg['label'].replace(':', '\\:').replace("'", "")
