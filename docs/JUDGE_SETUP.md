@@ -36,7 +36,7 @@ This loads a fictional assembly and distribution site with 45 days of close call
    - **C2**: no measurable drop, work item reopened.
 2. The **Witness board** tab shows the witness gap (machine-logged vs person-reported close calls), the sensor floor with the witness log, and each zone's machine vs people counts. A person's report that matches a machine event at the same spot shortly before is marked with ✓ and a dotted line on the floor.
 3. Press **Simulate shift** to stream live close calls onto the sensor floor (they pulse as they arrive).
-4. Open **Hotspots** (three lanes: Needs action, Verifying fix, Fix worked), then click the new **B7** work item. The **Near-miss evidence** panel on the right shows machine vs people counts, the 45-day trend and worker notes. Record a corrective action there to start its check: a verdict on day 14, or on day 28 when the drop looks promising but is not yet conclusive.
+4. Open **Hotspots** (three lanes: Needs action, Verifying fix, Fix worked), then click the new **B7** work item. The **Near-miss evidence** panel on the right shows machine vs people counts, the 45-day trend, worker notes and **Measured on this site**: the fixes with a final verdict (the A1 traffic lights worked, −89%; the C2 repaint did not, −23%). Record a corrective action there to start its check: a verdict on day 14, or on day 28 when the drop looks promising but is not yet conclusive.
 
 ## 4. Optional: Rovo Safety Brief and MCP tools
 
