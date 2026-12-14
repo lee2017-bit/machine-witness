@@ -44,6 +44,8 @@ On a site with Rovo, press **Ask Safety Brief** on the Witness board, or open Ro
 
 The same tools are exposed through the Atlassian MCP server (`rovo:mcp`, server name "Machine Witness"); the open [skill file](https://github.com/lee2017-bit/machine-witness-docs/blob/main/SKILL.md) describes them for third-party agents. MCP clients can use them only after an organization admin turns this on: **Atlassian Administration → Apps → your site → Connected apps → Machine Witness → View app details → Tools → Enable tools**.
 
+Then connect your MCP client to the app's own endpoint, `https://mcp.atlassian.com/forge/e49ff9dc-a7eb-470d-9114-aaf14692d3d1`: sign in on the OAuth screen and pick the site where the app is installed. With Claude Code: `claude mcp add --transport http machine-witness https://mcp.atlassian.com/forge/e49ff9dc-a7eb-470d-9114-aaf14692d3d1`, then run `/mcp` to sign in. The tools are not listed on the general Atlassian MCP connection (`mcp.atlassian.com/v1/mcp`).
+
 ## 5. Optional: Teamwork Graph connector (Rovo Search and Chat)
 
 The connector sends one close-call log per zone to Teamwork Graph: counts, equipment IDs, matches between person reports and machine events, and hotspot work items. Person-report notes are never sent. The logs are visible to everyone on the site and refresh after every scan.
