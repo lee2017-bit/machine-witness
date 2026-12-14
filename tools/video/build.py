@@ -18,6 +18,27 @@ def center(clip, dur, out, start=0, h=1080):
     vf = f"scale=-2:{h},pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color={BG},tpad=stop_mode=clone:stop_duration={dur}"
     run(['-ss', str(start), '-i', clip, '-t', str(dur), '-vf', vf] + ENC + [out])
 
+NAVY = '0x0B1E3F'
+BOX_W, BOX_H, BOX_Y = 1728, 972, 92
+
+def esc(t):
+    return t.replace('\\', '\\\\').replace(':', '\\:').replace("'", "\u2019").replace('%', '\\%')
+
+def framed(inputs, d, out, head='', live=False, chain='', portrait=False):
+    """Real footage inside a navy frame: one-line headline on top, a 'Live in Jira' tag on Jira takes.
+    inputs: ffmpeg input args for stream 1; chain: filters applied to the footage before fitting."""
+    fit = f"scale=-2:{BOX_H}" if portrait else f"scale={BOX_W}:{BOX_H}:force_original_aspect_ratio=decrease"
+    pre = (chain + ',') if chain else ''
+    fc = (f"[1:v]{pre}{fit},setsar=1,tpad=stop_mode=clone:stop_duration={d}[v];"
+          f"[0:v][v]overlay=x=(W-w)/2:y={BOX_Y}:shortest=0,trim=duration={d}")
+    if head:
+        fc += f",drawtext=fontfile={FONT}:text='{esc(head)}':fontsize=40:fontcolor=white:x=96:y=27"
+    if live:
+        reg = FONT.replace('Bold', 'SemiBold')
+        fc += (f",drawtext=fontfile={reg}:text='LIVE IN JIRA  ·  DEMO SITE':fontsize=22:fontcolor=0x0B1E3F:box=1:boxcolor=0x7EE2B8:boxborderw=12:"
+               f"x=w-tw-108:y=36")
+    run(['-f', 'lavfi', '-t', str(d), '-i', f'color=c={NAVY}:s=1920x1080:r={FPS}'] + inputs + ['-filter_complex', fc] + ENC + [out])
+
 def build(seg):
     d, o = seg['dur'], f"seg/{seg['id']}.mp4"
     n = d * FPS

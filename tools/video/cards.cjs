@@ -35,7 +35,8 @@ const studyBlock = (title, sub, max, rows) => `<div style="display:flex;flex-dir
     <div style="font:${i ? 700 : 500} 24px Inter;color:${i ? '#172B4D' : '#626F86'}">${name}</div>
     <div style="height:26px;background:#F1F2F4;border-radius:5px"><div style="height:100%;width:${(v / max) * 100}%;background:${i ? '#1D7AFC' : '#8590A2'};border-radius:5px"></div></div>
     <div style="font:700 30px Inter;color:${i ? '#0055CC' : '#626F86'};text-align:right">${v}%</div></div>`).join('')}</div>`;
-const graphDoc = JSON.parse(fs.readFileSync('cards/graph-doc.json', 'utf8'));
+const hasGraph = fs.existsSync('cards/graph-doc.json') && fs.existsSync('cards/admin-connected.png');
+const graphDoc = hasGraph ? JSON.parse(fs.readFileSync('cards/graph-doc.json', 'utf8')) : { title: '', text: '' };
 const cards = {
   'heinrich.png': `<div style="position:absolute;inset:0;background:#0C2D5E;color:#fff;display:flex;align-items:center;gap:40px;padding:0 120px">
      <svg viewBox="0 0 500 340" style="width:900px;flex:none"><polygon points="183.7,110.4 316.3,110.4 470,320 30,320" fill="#3D2F00" stroke="#F2BE2E" stroke-width="3"/>
@@ -78,6 +79,7 @@ const cards = {
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
+  if (!hasGraph) delete cards['graph.png']; // build.py falls back to docs/media/gallery-teamwork-graph.png
   for (const [name, html] of Object.entries(cards)) {
     const w = name === 'robot-placeholder.png' ? 960 : 1920;
     await p.setViewportSize({ width: w, height: 1080 });
@@ -86,6 +88,8 @@ const cards = {
     await p.waitForTimeout(150);
     await p.screenshot({ path: 'cards/' + name });
   }
+  // CARDS_ONLY=1 skips the preview-UI screenshots (the real-Jira cut does not use them).
+  if (process.env.CARDS_ONLY) { await b.close(); return; }
   // Screenshot cards from the preview UI, with focus points for the zoom in build.py.
   const focus = {};
   const center = (bx) => ({ x: Math.round(bx.x + bx.width / 2), y: Math.round(bx.y + bx.height / 2) });
