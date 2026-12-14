@@ -135,15 +135,17 @@ def build(seg):
         concat(['seg/s5a.mp4', 'seg/s5b.mp4'], o)
     elif src == 'record':
         # reopened C2: the measured fixes, then the next fix is recorded
-        framed(cut('jira-record2.mp4', 1.0, 18.6), d, o, head, live, chain='setpts=PTS/1.33,' + kfzoom([(0, 2.2, 2550, 850), (d, 2.3, 2550, 880)]))
+        framed(cut('jira-record2.mp4', 1.0, 18.6), d, o, head, live, chain='setpts=PTS/1.33,' + kfzoom([(0, 2.2, 2550, 960), (d, 2.3, 2550, 990)]))
     elif src == 'rovo':
         if os.path.exists('clips/owner-rovo.mp4'):
             framed(['-i', 'clips/owner-rovo.mp4'], d, o, head, live, chain='scale=1920:1080')
         else:
-            run(['-loop', '1', '-i', 'cards/rovo-placeholder.png', '-vf', f"scale=3840:2160,zoompan=z='1+0.06*on/{n}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d={n}:s=1920x1080:fps={FPS}", '-t', str(d)] + ENC + [o])
+            # the card is small on its canvas: crop it and show it 1.4x larger, centred
+            run(['-loop', '1', '-i', 'cards/rovo-placeholder.png', '-vf', f"crop=1320:370:300:356,scale=1848:-2,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color={BG},scale=3840:2160,zoompan=z='1+0.03*on/{n}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d={n}:s=1920x1080:fps={FPS}", '-t', str(d)] + ENC + [o])
     elif src == 'graph':
         framed(cut('jira-graph.mp4', 10.5, 3.0), 3.0, 'seg/s7ba.mp4', head, live, chain='crop=560:880:1375:120', portrait=True)
-        framed(cut('jira-graph.mp4', 58.0, d - 3.0), d - 3.0, 'seg/s7bb.mp4', head, live, chain='crop=560:880:1375:120', portrait=True)
+        # from after the answer scrolled: the 'Referencing <site URL>' line above it is out of view
+        framed(cut('jira-graph.mp4', 64.0, d - 3.0), d - 3.0, 'seg/s7bb.mp4', head, live, chain='crop=560:880:1375:120', portrait=True)
         concat(['seg/s7ba.mp4', 'seg/s7bb.mp4'], o)
     if seg.get('label'):
         tmp = o.replace('.mp4', '-raw.mp4'); os.replace(o, tmp)

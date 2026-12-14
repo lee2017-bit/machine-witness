@@ -4,7 +4,7 @@
 - **Title:** `Machine Witness: close calls from robots and forklifts, verified in Jira (Codegeist 2026)`
 - **Visibility:** Public (the rules require a public video).
 - **Audience:** "No, it's not made for kids".
-- **Subtitles (optional):** upload `docs/video/machine-witness.en.srt` as English captions. The video already has burned-in subtitles.
+- **Subtitles:** do not upload the SRT. The video has burned-in English subtitles, and YouTube captions would sit on top of them.
 
 **Description:**
 
