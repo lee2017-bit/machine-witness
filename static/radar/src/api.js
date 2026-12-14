@@ -77,12 +77,13 @@ export async function openRovo(prompt) {
 const previewListeners = new Set();
 const emit = (m) => previewListeners.forEach((fn) => fn(m));
 
-const state = { events: [], hotspots: [], config: null, nextKey: 1, nextId: 1 };
+const state = { events: [], hotspots: [], outcomes: [], config: null, nextKey: 1, nextId: 1 };
 
 function previewInstall() {
   const now = Date.now();
   state.events = buildHistory(DEMO_PLANT, now);
   state.hotspots = [];
+  state.outcomes = [];
   state.nextKey = 1;
   state.config = { projectId: '10000', projectKey: 'SAFE', issueTypeId: '10001', installedTs: now };
   for (const a of DEMO_ACTIONS) {
@@ -109,7 +110,7 @@ function previewInstall() {
 
 const preview = {
   getDashboard() {
-    return { ...buildDashboard({ plant: DEMO_PLANT, events: state.events, hotspots: state.hotspots, config: state.config, now: Date.now() }), viewer: { isAdmin: true } };
+    return { ...buildDashboard({ plant: DEMO_PLANT, events: state.events, hotspots: state.hotspots, config: state.config, now: Date.now(), outcomes: state.outcomes }), viewer: { isAdmin: true } };
   },
   getSetup() {
     return {
@@ -141,6 +142,7 @@ const preview = {
       v.hotspot.verdictDetail = v.result;
       if (v.final) {
         v.hotspot.status = v.result.verdict;
+        state.outcomes.push({ hotspotId: v.hotspot.id, issueKey: v.hotspot.issueKey, zoneId: v.hotspot.zoneId, actionText: v.hotspot.actionText, actionTs: v.hotspot.actionTs, verdict: v.result.verdict, verdictDetail: v.result, verdictTs: now });
         verified.push({ zoneId: v.hotspot.zoneId, issueKey: v.hotspot.issueKey, verdict: v.result.verdict });
       }
     }
@@ -185,7 +187,7 @@ const preview = {
       preview.runScan();
       h = state.hotspots.find((x) => x.issueKey === 'SAFE-3') || state.hotspots[0];
     }
-    return buildHotspotDetail({ plant: DEMO_PLANT, hotspot: h, events: state.events, now: Date.now() });
+    return buildHotspotDetail({ plant: DEMO_PLANT, hotspot: h, events: state.events, now: Date.now(), outcomes: state.outcomes, hotspots: state.hotspots });
   },
   recordAction({ actionText }) {
     const h = state.hotspots.find((x) => x.issueKey === 'SAFE-3') || state.hotspots[0];

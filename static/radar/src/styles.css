@@ -294,6 +294,10 @@ details summary { cursor: pointer; color: var(--c-link); margin: 4px 0 8px; }
 .panel-action { background: var(--c-sunken); border-radius: 6px; padding: 10px; }
 .panel-notes ul { margin: 4px 0 0; padding-left: 16px; color: var(--c-subtle); }
 .panel-notes .match { display: block; color: var(--c-success); }
+.panel-fixes ul { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.panel-fixes li { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: baseline; }
+.panel-fixes .fx-text { line-height: 1.35; }
+.panel-fixes p { margin: 2px 0 0; }
 
 @media (max-width: 900px) {
   .report-grid, .console-grid, .gap-band { grid-template-columns: 1fr; }

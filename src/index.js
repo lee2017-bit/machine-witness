@@ -276,6 +276,10 @@ export async function actionZoneHistory(payload) {
   return service.zoneHistory({ zoneId: payload.zone, days: payload.days });
 }
 
+export async function actionFixRecord(payload) {
+  return service.fixRecord({ zone: payload && payload.zone ? String(payload.zone) : null });
+}
+
 export async function actionListHotspots() {
   return service.listHotspotSummaries();
 }

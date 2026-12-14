@@ -46,6 +46,23 @@ const MIGRATIONS = [
       KEY idx_hotspots_issue (issue_key)
     )`,
   ],
+  [
+    // One row per corrective action that got a final verdict. A reopened hotspot gets a new action,
+    // which overwrites the hotspot row, so the outcome of the earlier attempt is kept here.
+    'v003_fix_outcomes',
+    `CREATE TABLE IF NOT EXISTS nmr_fix_outcomes (
+      id INT PRIMARY KEY AUTO_INCREMENT,
+      hotspot_id INT NOT NULL,
+      issue_key VARCHAR(32) NULL,
+      zone_id VARCHAR(16) NOT NULL,
+      action_text VARCHAR(500) NOT NULL,
+      action_ts BIGINT NOT NULL,
+      verdict VARCHAR(20) NOT NULL,
+      verdict_json TEXT NULL,
+      verdict_ts BIGINT NOT NULL,
+      UNIQUE KEY uq_fix_outcome (hotspot_id, action_ts)
+    )`,
+  ],
 ];
 
 for (const [name, stmt] of MIGRATIONS) migrationRunner.enqueue(name, stmt);
@@ -128,6 +145,31 @@ export async function latestEvents(limit = 20) {
 export async function deleteAllData() {
   await sql.prepare('DELETE FROM nmr_events').execute();
   await sql.prepare('DELETE FROM nmr_hotspots').execute();
+  await sql.prepare('DELETE FROM nmr_fix_outcomes').execute();
+}
+
+/** Keep the outcome of a corrective action once its verdict is final (idempotent per hotspot and action). */
+export async function insertFixOutcome(o) {
+  await sql
+    .prepare(
+      'INSERT IGNORE INTO nmr_fix_outcomes (hotspot_id, issue_key, zone_id, action_text, action_ts, verdict, verdict_json, verdict_ts) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+    )
+    .bindParams(o.hotspotId, o.issueKey || null, o.zoneId, String(o.actionText).slice(0, 500), o.actionTs, o.verdict, o.verdictDetail ? JSON.stringify(o.verdictDetail) : null, o.verdictTs)
+    .execute();
+}
+
+export async function listFixOutcomes() {
+  const res = await sql.prepare('SELECT * FROM nmr_fix_outcomes ORDER BY verdict_ts DESC').execute();
+  return (res.rows || []).map((r) => ({
+    hotspotId: Number(r.hotspot_id),
+    issueKey: r.issue_key,
+    zoneId: r.zone_id,
+    actionText: r.action_text,
+    actionTs: Number(r.action_ts),
+    verdict: r.verdict,
+    verdictDetail: r.verdict_json ? JSON.parse(r.verdict_json) : null,
+    verdictTs: Number(r.verdict_ts),
+  }));
 }
 
 function toHotspot(r) {

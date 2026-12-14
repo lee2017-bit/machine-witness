@@ -9,7 +9,7 @@ import { DEMO_PLANT, zoneById } from './domain/plant.js';
 import { normalizeEvent, adapt, portalPropertyToEvent } from './domain/events.js';
 import { zoneStats, HOTSPOT_RULES, DAY } from './domain/hotspots.js';
 import { VERDICT } from './domain/stats.js';
-import { planScan, buildDashboard, buildHotspotDetail, buildSafetyBrief, hotspotSummary, findZone, buildZoneHistory } from './domain/engine.js';
+import { planScan, buildDashboard, buildHotspotDetail, buildSafetyBrief, hotspotSummary, findZone, buildZoneHistory, buildFixRecord, fixSummary } from './domain/engine.js';
 import { buildHistory, DEMO_ACTIONS, liveEvent } from './domain/simulate.js';
 import { newSecret } from './domain/signing.js';
 import { syncGraph } from './graph.js';
@@ -104,7 +104,16 @@ export async function installDemo({ projectId }, now = Date.now()) {
   const issueType = jira.pickIssueType(project);
   if (!issueType) throw new Error('This project has no standard issue type to create hotspots with.');
   // Pause the hourly scan for 2 hours so the first scan after a demo install is the one people see.
-  const config = { projectId: project.id, projectKey: project.key, issueTypeId: issueType.id, installedTs: now, autoScanPausedUntil: now + 2 * 60 * 60 * 1000 };
+  // Keep the worker portal link: reinstalling the demo replaces data, not the site's portal setup.
+  const previous = await getConfig();
+  const config = {
+    projectId: project.id,
+    projectKey: project.key,
+    issueTypeId: issueType.id,
+    installedTs: now,
+    autoScanPausedUntil: now + 2 * 60 * 60 * 1000,
+    ...(previous && previous.portal ? { portal: previous.portal } : {}),
+  };
   await kvs.set(CONFIG_KEY, config);
   await getIngestSecret();
 
@@ -181,6 +190,8 @@ export async function scan(now = Date.now(), { scheduled = false } = {}) {
       continue;
     }
     await db.updateHotspot(h.id, { status: r.verdict, verdict: r.verdict, verdictDetail: r, verdictTs: now });
+    // Keep this attempt's outcome: a reopened hotspot's next action overwrites the hotspot row.
+    await db.insertFixOutcome({ hotspotId: h.id, issueKey: h.issueKey, zoneId: h.zoneId, actionText: h.actionText, actionTs: h.actionTs, verdict: r.verdict, verdictDetail: r, verdictTs: now });
     if (h.issueKey) {
       if (r.verdict === VERDICT.EFFECTIVE) {
         await jira.addComment(h.issueKey, [`Verified effective. ${r.reason}`, `Before: ${r.beforeCount} close calls (${r.beforeRatePer100h}/100h). After: ${r.afterCount} (${r.afterRatePer100h}/100h).`]);
@@ -217,16 +228,33 @@ export async function recordAction({ hotspotId, issueKey, actionText }, now = Da
 
 export async function dashboard(now = Date.now()) {
   await db.ensureSchema();
-  const [config, events, hotspots] = await Promise.all([getConfig(), db.eventsSince(now - 60 * DAY), db.listHotspots()]);
-  return buildDashboard({ plant: getPlant(), events, hotspots, config, now });
+  const [config, events, hotspots, outcomes] = await Promise.all([getConfig(), db.eventsSince(now - 60 * DAY), db.listHotspots(), db.listFixOutcomes()]);
+  return buildDashboard({ plant: getPlant(), events, hotspots, config, now, outcomes });
 }
 
 export async function hotspotDetail({ issueKey, issueId }, now = Date.now()) {
   await db.ensureSchema();
   const hotspot = (issueKey && (await db.hotspotByIssue(issueKey))) || (issueId && (await db.hotspotByIssue(issueId)));
   if (!hotspot) return null;
-  const events = await db.eventsSince(now - 60 * DAY);
-  return buildHotspotDetail({ plant: getPlant(), hotspot, events, now });
+  const [events, hotspots, outcomes] = await Promise.all([db.eventsSince(now - 60 * DAY), db.listHotspots(), db.listFixOutcomes()]);
+  return buildHotspotDetail({ plant: getPlant(), hotspot, events, now, outcomes, hotspots });
+}
+
+/** What measurably worked on this site (and what did not), optionally flagged for one zone. */
+export async function fixRecord({ zone: zoneQuery } = {}) {
+  await db.ensureSchema();
+  const plant = getPlant();
+  const zone = zoneQuery ? findZone(plant, zoneQuery) : null;
+  if (zoneQuery && !zone) return { error: `Unknown zone ${zoneQuery}. Zones: ${plant.zones.map((z) => `${z.id} ${z.name}`).join('; ')}` };
+  const [hotspots, outcomes] = await Promise.all([db.listHotspots(), db.listFixOutcomes()]);
+  const fixes = buildFixRecord({ plant, outcomes, hotspots, forZoneId: zone ? zone.id : null, limit: 20 });
+  return {
+    site: plant.name,
+    ...(zone ? { forZone: `${zone.id} ${zone.name}` } : {}),
+    method: 'Each fix was judged by an exact before/after rate test on the zone (14 days each side, per exposure hour).',
+    measuredFixes: fixes.map(fixSummary),
+    ...(fixes.length ? {} : { note: 'No corrective action has a final verdict yet.' }),
+  };
 }
 
 /** Compact facts for the Rovo "Safety Brief" agent and MCP clients. */

@@ -113,6 +113,7 @@ modules:
         - get-zone-history
         - list-hotspots
         - check-action-effectiveness
+        - get-fix-record
         - record-corrective-action
 
   action:
@@ -163,6 +164,21 @@ modules:
           type: string
           required: true
           description: Key of the hotspot work item, for example SAFE-12
+    - key: get-fix-record
+      name: Get measured fix record
+      function: action-fixes
+      actionVerb: GET
+      description: Corrective actions on this site that already have a final verdict
+        from the before/after rate test - what measurably reduced close calls and
+        what did not, with the change and p-value. Optionally flags fixes from the
+        same kind of zone. Use it before suggesting a fix.
+      inputs:
+        zone:
+          title: Zone
+          type: string
+          required: false
+          description: Zone the fix is for (id such as B7, or part of its name), to flag
+            fixes tried in the same kind of zone
     - key: record-corrective-action
       name: Record corrective action
       function: action-record
@@ -191,6 +207,7 @@ modules:
         - get-zone-history
         - list-hotspots
         - check-action-effectiveness
+        - get-fix-record
 
   graph:connector:
     - key: close-call-connector
@@ -230,6 +247,8 @@ modules:
       handler: index.actionListHotspots
     - key: action-effect
       handler: index.actionCheckEffectiveness
+    - key: action-fixes
+      handler: index.actionFixRecord
     - key: action-record
       handler: index.actionRecordAction
     - key: graph-connection-fn

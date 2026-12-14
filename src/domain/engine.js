@@ -37,7 +37,44 @@ export function withLiveVerdict(h, events, plant, now) {
   return { ...h, liveVerdict: effectivenessFor(events, zoneById(plant, h.zoneId), h.actionTs, now) };
 }
 
-export function buildDashboard({ plant, events, hotspots, config, now }) {
+/**
+ * The site's record of corrective actions that got a final verdict: what measurably worked and what did not.
+ * outcomes: kept attempts (see db.listFixOutcomes); hotspots whose current action has a final verdict but no
+ * kept row yet (older data) are added. When forZoneId is given, entries for the same kind of zone are flagged.
+ */
+export function buildFixRecord({ plant, outcomes = [], hotspots = [], forZoneId = null, limit = 6 }) {
+  const seen = new Set(outcomes.map((o) => `${o.hotspotId}:${o.actionTs}`));
+  const legacy = hotspots
+    .filter((h) => isFinalVerdict(h.status) && h.actionText && h.actionTs && !seen.has(`${h.id}:${h.actionTs}`))
+    .map((h) => ({ hotspotId: h.id, issueKey: h.issueKey, zoneId: h.zoneId, actionText: h.actionText, actionTs: h.actionTs, verdict: h.status, verdictDetail: h.verdictDetail, verdictTs: h.verdictTs || h.actionTs }));
+  const forZone = forZoneId ? zoneById(plant, forZoneId) : null;
+  const entries = [...outcomes, ...legacy]
+    .filter((o) => isFinalVerdict(o.verdict))
+    .map((o) => {
+      const zone = zoneById(plant, o.zoneId);
+      const v = o.verdictDetail || {};
+      return {
+        workItem: o.issueKey || null,
+        zoneId: o.zoneId,
+        zone: zone ? `${zone.id} ${zone.name}` : o.zoneId,
+        kind: zone ? zone.kind : null,
+        action: o.actionText,
+        verdict: o.verdict,
+        worked: o.verdict === VERDICT.EFFECTIVE,
+        changePct: typeof v.reduction === 'number' ? -Math.round(v.reduction * 100) : null,
+        pValue: typeof v.pValue === 'number' ? v.pValue : null,
+        beforeRatePer100h: v.beforeRatePer100h ?? null,
+        afterRatePer100h: v.afterRatePer100h ?? null,
+        decidedTs: o.verdictTs,
+        sameKind: Boolean(forZone && zone && zone.kind === forZone.kind && zone.id !== forZone.id),
+        sameZone: Boolean(forZone && zone && zone.id === forZone.id),
+      };
+    })
+    .sort((a, b) => (a.worked !== b.worked ? (a.worked ? -1 : 1) : a.worked ? (a.changePct ?? 0) - (b.changePct ?? 0) : b.decidedTs - a.decidedTs));
+  return entries.slice(0, limit);
+}
+
+export function buildDashboard({ plant, events, hotspots, config, now, outcomes = [] }) {
   const stats = zoneStats(events, plant.zones, now);
   const recent = events.filter((e) => e.ts >= now - stats.windowDays * DAY && e.ts <= now);
   const matches = matchReports(events.filter((e) => e.ts >= now - (stats.windowDays + 1) * DAY && e.ts <= now));
@@ -52,10 +89,11 @@ export function buildDashboard({ plant, events, hotspots, config, now }) {
     }),
     latest: [...recent].sort((a, b) => b.ts - a.ts).slice(0, 12).map((e) => withMatch(e, matches)),
     hotspots: hotspots.map((h) => withLiveVerdict(h, events, plant, now)).sort((a, b) => b.createdTs - a.createdTs),
+    fixes: buildFixRecord({ plant, outcomes, hotspots }),
   };
 }
 
-export function buildHotspotDetail({ plant, hotspot, events, now }) {
+export function buildHotspotDetail({ plant, hotspot, events, now, outcomes = [], hotspots = [] }) {
   // events: all zones, so the zone can be compared with the site median.
   const zone = zoneById(plant, hotspot.zoneId);
   const zoneEvents = events.filter((e) => e.zoneId === zone.id);
@@ -84,7 +122,8 @@ export function buildHotspotDetail({ plant, hotspot, events, now }) {
   const recent = zoneEvents
     .filter((e) => e.ts >= now - 30 * DAY && e.ts <= now)
     .map((e) => ({ id: e.id, ts: e.ts, zoneId: e.zoneId, x: e.x, y: e.y, source: e.source, severity: e.severity }));
-  return { hotspot, zone, plant, stats, days, live, now, reports, events: recent };
+  const fixes = buildFixRecord({ plant, outcomes, hotspots, forZoneId: zone.id });
+  return { hotspot, zone, plant, stats, days, live, now, reports, events: recent, fixes };
 }
 
 export function buildSafetyBrief(d) {
@@ -103,7 +142,24 @@ export function buildSafetyBrief(d) {
     .map((z) => `${z.zoneId} ${z.zoneName}: machines logged ${z.machine}, people reported ${z.human}`);
   const hotspots = d.hotspots.map(hotspotSummary);
   const corroboration = `${d.stats.corroborated} of ${d.stats.humanReports} person reports match a machine event (same spot, shortly before the report)`;
-  return { site: d.plant.name, windowDays: d.stats.windowDays, siteMedianPer100h: d.stats.siteMedianPer100h, topZones, underReported, corroboration, hotspots };
+  const measuredFixes = (d.fixes || []).map(fixSummary);
+  return { site: d.plant.name, windowDays: d.stats.windowDays, siteMedianPer100h: d.stats.siteMedianPer100h, topZones, underReported, corroboration, hotspots, measuredFixes };
+}
+
+/** One line per measured fix, for Rovo and MCP clients. */
+export function fixSummary(f) {
+  const change = f.changePct == null ? 'change unknown' : `close-call rate ${f.changePct <= 0 ? 'down' : 'up'} ${Math.abs(f.changePct)}%`;
+  return {
+    zone: f.zone,
+    workItem: f.workItem,
+    action: f.action,
+    result: f.worked ? 'worked' : 'did not measurably reduce close calls',
+    change,
+    pValue: f.pValue,
+    beforeRatePer100h: f.beforeRatePer100h,
+    afterRatePer100h: f.afterRatePer100h,
+    ...(f.sameKind ? { sameKindOfZone: true } : {}),
+  };
 }
 
 export function hotspotSummary(h) {

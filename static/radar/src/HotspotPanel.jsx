@@ -57,6 +57,7 @@ export default function HotspotPanel() {
           <BeforeAfter v={live} />
         </div>
       ) : null}
+      {(h.status === 'open' || h.status === 'not_effective') && d.fixes && d.fixes.length ? <FixRecord fixes={d.fixes} /> : null}
       <ActionForm h={h} onSaved={load} now={now} />
       {d.reports.length ? (
         <div className="panel-notes">
@@ -71,6 +72,35 @@ export default function HotspotPanel() {
           </ul>
         </div>
       ) : null}
+    </div>
+  );
+}
+
+// Before choosing a fix: corrective actions on this site that already have a before/after verdict.
+function FixRecord({ fixes }) {
+  return (
+    <div className="panel-fixes">
+      <div className="label">Measured on this site</div>
+      <p className="muted small">Fixes with a final before/after verdict. What worked elsewhere is a candidate, not a guarantee.</p>
+      <ul>
+        {fixes.slice(0, 4).map((f, i) => (
+          <li key={`${f.workItem}-${i}`} className={f.worked ? 'fx-worked' : 'fx-failed'}>
+            <span className={`lozenge lz-${f.worked ? 'success' : 'removed'}`}>
+              {f.worked ? 'Worked' : 'No drop'}
+              {f.changePct != null ? ` ${f.changePct > 0 ? '+' : '−'}${Math.abs(f.changePct)}%` : ''}
+            </span>
+            <span className="fx-text">
+              {f.action}
+              <span className="muted small">
+                {' '}
+                · {f.zone}
+                {f.workItem ? ` · ${f.workItem}` : ''}
+                {f.sameZone ? ' · tried here' : f.sameKind ? ' · same kind of zone' : ''}
+              </span>
+            </span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
