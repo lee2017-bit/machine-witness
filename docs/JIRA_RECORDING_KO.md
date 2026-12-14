@@ -20,7 +20,7 @@
 
 ## 어떻게 (약 15분, 녹화 자체는 4분 정도)
 1. Jira 언어를 영어로: https://id.atlassian.com/manage-profile/account-preferences → Language → English (US)
-2. Chrome 창을 최대화하고 확대 110%로 둡니다(Ctrl + 마우스 휠).
+2. Chrome 창을 최대화하고 확대 110%로 둡니다(Ctrl + 마우스 휠). 녹화 직전에 **F11**(전체 화면)을 눌러 탭과 주소창이 영상에 나오지 않게 합니다(끝나면 F11로 되돌림).
 3. Witness board 열기: https://one-atlas-gyfl.atlassian.net/jira/software/projects/SAFE/apps/e49ff9dc-a7eb-470d-9114-aaf14692d3d1/036ece6b-5ac7-4896-89a0-e367b314b2e6
    (안 열리면 SAFE 스페이스 상단 탭이나 More에서 Machine Witness)
 4. **Setup** 탭 → **Install demo site** → 20초 기다린 뒤 **Witness board** 탭으로 돌아옵니다. 파란 "How it works" 안내가 보이면 ×로 닫습니다.
