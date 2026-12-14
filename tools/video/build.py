@@ -133,7 +133,8 @@ def build(seg):
         framed(['-loop', '1', '-framerate', str(FPS), '-t', str(d - 4.0), '-i', 'seg/lanes.png'], d - 4.0, 'seg/s5b.mp4', head, live, chain=kfzoom(keys))
         concat(['seg/s5a.mp4', 'seg/s5b.mp4'], o)
     elif src == 'record':
-        framed(cut('jira-record.mp4', 1.5, d), d, o, head, live, chain=zoom(3200, 1800, 2600, 1000, 2.2, 0, 0.01))
+        # reopened C2: the measured fixes, then the next fix is recorded
+        framed(cut('jira-record2.mp4', 1.0, 18.6), d, o, head, live, chain='setpts=PTS/1.33,' + kfzoom([(0, 2.2, 2550, 850), (d, 2.3, 2550, 880)]))
     elif src == 'rovo':
         if os.path.exists('clips/owner-rovo.mp4'):
             framed(['-i', 'clips/owner-rovo.mp4'], d, o, head, live, chain='scale=1920:1080')
@@ -224,6 +225,10 @@ if __name__ == '__main__':
     only = sys.argv[1:]
     for seg in T['segments']:
         if not only or seg['id'] in only: build(seg)
+    # every scene must match its planned length, or the narration drifts out of sync after it
+    for seg in T['segments']:
+        got = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f"seg/{seg['id']}.mp4"]).decode())
+        if abs(got - seg['dur']) > 0.1: sys.exit(f"seg/{seg['id']}.mp4 is {got:.2f}s, planned {seg['dur']}s: rebuild it")
     srt()
     narration()
     open('seg/list.txt', 'w').write(''.join(f"file '{s['id']}.mp4'\n" for s in T['segments']))

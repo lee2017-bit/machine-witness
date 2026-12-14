@@ -62,10 +62,10 @@
     },
     {
       "id": "s6",
-      "dur": 12,
+      "dur": 14,
       "src": "record",
-      "text": "The supervisor records the next fix, and the fourteen-day check starts.",
-      "head": "Record the next fix: the 14-day check starts",
+      "text": "For the reopened crossing, the panel shows what measurably worked on this site. The supervisor records the next fix, and the fourteen-day check starts.",
+      "head": "What worked here guides the next fix",
       "live": true
     },
     {

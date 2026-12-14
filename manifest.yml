@@ -113,7 +113,6 @@ modules:
         - get-zone-history
         - list-hotspots
         - check-action-effectiveness
-        - get-fix-record
         - record-corrective-action
 
   action:
