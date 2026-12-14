@@ -48,6 +48,26 @@ def zoom(W, H, cx, cy, Z, t0, t1, ow=1728, oh=972):
     y = f"max(0,min(ih-ih/zoom,(ih/2+({cy}-ih/2)*{p})-ih/zoom/2))"
     return f"fps={FPS},zoompan=z='{z}':x='{x}':y='{y}':d=1:s={ow}x{oh}:fps={FPS}"
 
+def kfzoom(keys, ow=1728, oh=972):
+    """Camera moves over keyframes [(t, zoom, cx, cy)] in source pixels, smoothstep between them."""
+    T = f"(on/{FPS})"
+    def piece(i):
+        if i == len(keys) - 1:
+            return keys[-1][1:]
+        (ta, za, xa, ya), (tb, zb, xb, yb) = keys[i], keys[i + 1]
+        u = f"min(max(({T}-{ta})/{max(tb - ta, 0.01)},0),1)"
+        sm = f"(({u})*({u})*(3-2*({u})))"
+        return (f"({za}+({zb - za})*{sm})", f"({xa}+({xb - xa})*{sm})", f"({ya}+({yb - ya})*{sm})")
+    def expr(k):
+        e = str(piece(len(keys) - 1)[k])
+        for i in range(len(keys) - 2, -1, -1):
+            e = f"if(lt({T},{keys[i + 1][0]}),{piece(i)[k]},{e})"
+        return e
+    z, cx, cy = expr(0), expr(1), expr(2)
+    x = f"max(0,min(iw-iw/zoom,{cx}-iw/zoom/2))"
+    y = f"max(0,min(ih-ih/zoom,{cy}-ih/zoom/2))"
+    return f"fps={FPS},zoompan=z='{z}':x='{x}':y='{y}':d=1:s={ow}x{oh}:fps={FPS}"
+
 def cut(clip, start, dur):
     return ['-ss', str(start), '-t', str(dur), '-i', f'clips/{clip}']
 
@@ -67,7 +87,8 @@ def build(seg):
         still('cards/arch.png', d, o)
     elif src == 'opening':
         # the real board before the simulated shift starts, zooming into the witness gap
-        framed(cut('jira-board.mp4', 0, 6.3), d, o, head, live, chain=zoom(1920, 1080, 600, 330, 1.55, 1.5, 4.5))
+        framed(cut('jira-board.mp4', 0, 6.3), d, o, head, live,
+               chain=f'tpad=stop_mode=clone:stop_duration={d},' + zoom(1920, 1080, 600, 330, 1.55, 1.0, 9.5))
     elif src == 'robot3':
         # four shots timed to the narration: robot driving, real feet + LiDAR, bridge log, the board in Jira
         A = audio_len(seg) or (d - 2)
@@ -83,20 +104,34 @@ def build(seg):
         framed(['-ss', '17', '-t', '18', '-i', 'clips/contest-40s.mp4'], t2, 'seg/s2p2.mp4', head,
                chain=f'setpts=PTS/{speed:.4f},scale=1920:1080,' + lab('Real person · my robot’s LiDAR view (right) · sped up', top=True))
         framed(['-i', 'clips/s2-term.webm'], t3, 'seg/s2p3.mp4', head, chain='scale=1920:1080')
-        framed(cut('jira-board.mp4', 6.0, t4 + 0.5), t4, 'seg/s2p4.mp4', 'Its event lands on the board in Jira, live', True,
-               chain=zoom(1920, 1080, 980, 700, 1.25, 0.5, 2.5))
+        # events start streaming 3.5 s after the click; 1.5x speed keeps them coming every second or so
+        framed(cut('jira-board.mp4', 9.6, t4 * 1.5 + 0.5), t4, 'seg/s2p4.mp4', 'Its event lands on the board in Jira, live', True,
+               chain='setpts=PTS/1.5,' + zoom(1920, 1080, 980, 700, 1.25, 0.3, 2.0) + ',' + lab('Simulated shift feed · 1.5× speed'))
         concat(['seg/s2p1.mp4', 'seg/s2p2.mp4', 'seg/s2p3.mp4', 'seg/s2p4.mp4'], o)
     elif src == 'portal':
         # phone-size portal take; the form above the floor plan (owner's name and e-mail) is cropped off
-        framed(['-i', 'clips/jira-portal.mp4'], d, o, head, live, chain='crop=860:960:0:620', portrait=True)
+        framed(cut('jira-portal.mp4', 1.8, 8.9), 8.9, 'seg/s3a.mp4', head, live, portrait=True,
+               chain='crop=860:960:0:620,' + kfzoom([(0, 1.0, 430, 480), (8.9, 1.18, 430, 560)], ow=870, oh=972))
+        # zone poster links (crop to the Worker reports card; the ingest URL in the next card stays out of frame)
+        framed(cut('jira-posters.mp4', 0.5, d - 8.9), d - 8.9, 'seg/s3b-posters.mp4', head, live, chain=kfzoom([(0, 2.4, 1450, 830), (d - 8.9, 2.65, 1450, 860)]))
+        concat(['seg/s3a.mp4', 'seg/s3b-posters.mp4'], o)
     elif src == 'match':
-        framed(cut('jira-match.mp4', 0, d), d, o, head, live, chain=zoom(1920, 1080, 430, 560, 1.9, 1.5, 4.5))
+        framed(cut('jira-match.mp4', 0, d), d, o, head, live, chain=zoom(1920, 1080, 430, 560, 1.9, 1.0, 7.5))
     elif src == 'scan':
-        framed(cut('jira-scan.mp4', 2.0, 9.5), 9.5, 'seg/s4a.mp4', head, live, chain=zoom(1920, 1080, 560, 330, 1.45, 6.0, 7.5))
-        framed(cut('jira-panel.mp4', 2.0, d - 9.5), d - 9.5, 'seg/s4b.mp4', head, live, chain=zoom(3200, 1800, 2600, 900, 2.2, 1.5, 3.5))
-        concat(['seg/s4a.mp4', 'seg/s4b.mp4'], o)
+        # jump cuts skip the waits: the scan running, then the panel loading
+        framed(cut('jira-scan.mp4', 2.0, 3.5), 3.5, 'seg/s4a.mp4', head, live, chain='scale=1920:1080')
+        framed(cut('jira-scan.mp4', 8.3, 3.7), 3.7, 'seg/s4b.mp4', head, live, chain=zoom(1920, 1080, 560, 330, 1.45, 0.2, 1.4))
+        framed(cut('jira-panel.mp4', 2.0, 4.0), 4.0, 'seg/s4c.mp4', head, live, chain=zoom(3200, 1800, 2600, 900, 2.2, 1.6, 3.4))
+        framed(cut('jira-panel.mp4', 10.0, d - 11.2), d - 11.2, 'seg/s4d.mp4', head, live,
+               chain=kfzoom([(0, 2.2, 2600, 900), (d - 11.2, 2.45, 2600, 1080)]))
+        concat(['seg/s4a.mp4', 'seg/s4b.mp4', 'seg/s4c.mp4', 'seg/s4d.mp4'], o)
     elif src == 'verify':
-        framed(cut('jira-scan.mp4', 15.0, d), d, o, head, live, chain='scale=1920:1080')
+        framed(cut('jira-scan.mp4', 13.5, 4.0), 4.0, 'seg/s5a.mp4', head, live, chain='scale=1920:1080')
+        # then the camera visits the two verdicts on the settled lanes: A1 closed (fix worked), C2 reopened
+        run(['-v', 'error', '-y', '-ss', '35', '-i', 'clips/jira-scan.mp4', '-frames:v', '1', 'seg/lanes.png'])
+        keys = [(0, 1.0, 960, 540), (1.5, 2.0, 1450, 610), (10, 2.2, 1450, 650), (12, 2.0, 330, 820), (19.5, 2.2, 330, 860), (21.5, 1.0, 960, 540)]
+        framed(['-loop', '1', '-framerate', str(FPS), '-t', str(d - 4.0), '-i', 'seg/lanes.png'], d - 4.0, 'seg/s5b.mp4', head, live, chain=kfzoom(keys))
+        concat(['seg/s5a.mp4', 'seg/s5b.mp4'], o)
     elif src == 'record':
         framed(cut('jira-record.mp4', 1.5, d), d, o, head, live, chain=zoom(3200, 1800, 2600, 1000, 2.2, 0, 0.01))
     elif src == 'rovo':
