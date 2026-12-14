@@ -11,7 +11,7 @@ Field names on Devpost may differ slightly; the content is all here.
 | Built with | `atlassian-forge`, `jira`, `jira-service-management`, `rovo`, `mcp`, `teamwork-graph`, `forge-sql`, `react`, `javascript`, `ros2`, `python` |
 | Try it out links | https://github.com/lee2017-bit/machine-witness-docs (public docs, setup, open SKILL.md) and https://github.com/lee2017-bit/machine-witness (source code, public) |
 | Video demo link | https://youtu.be/IVO1lasFPtU |
-| Image gallery | `docs/marketplace/highlight-1-radar.png` (Witness board), `docs/media/gallery-match.png`, `docs/marketplace/highlight-3-verify.png`, `docs/media/gallery-verification-study.png`, `docs/media/gallery-teamwork-graph.png`, `docs/media/gallery-architecture.png`, `docs/marketplace/screenshot-worker-portal.png` |
+| Image gallery | `docs/media/gallery-01-title.png` to `gallery-10-architecture.png`, in that order (real Jira screens from the demo site, 14 Dec 2026) |
 | Category | Apps for Specialized Industries |
 | Bonus prize | **Best app with Atlassian MCP** (no extra work), or **Best Marketplace published app** if you submitted the listing |
 | Marketplace listing / review ticket link | only for the Marketplace bonus: the link Atlassian gives after you submit the listing |
