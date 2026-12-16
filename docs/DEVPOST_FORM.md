@@ -6,7 +6,7 @@ Field names on Devpost may differ slightly; the content is all here.
 |---|---|
 | Project name | `Machine Witness` |
 | Elevator pitch (200 characters) | `Robots and forklifts already see the close calls nobody reports. Machine Witness puts them in Jira, finds the hotspots, and proves whether the fix worked.` (154 characters) |
-| Thumbnail | `docs/marketplace/devpost-thumbnail-1500x1000.png` (3:2) |
+| Thumbnail | `docs/media/devpost-thumbnail-3x2.png` (3:2, the title card; nothing is cropped on the project card) |
 | About the project (story) | `docs/SUBMISSION_DRAFT.md`, from "## Inspiration" through "## What's next" |
 | Built with | `atlassian-forge`, `jira`, `jira-service-management`, `rovo`, `mcp`, `teamwork-graph`, `forge-sql`, `react`, `javascript`, `ros2`, `python` |
 | Try it out links | https://github.com/lee2017-bit/machine-witness-docs (public docs, setup, open SKILL.md) and https://github.com/lee2017-bit/machine-witness (source code, public) |
